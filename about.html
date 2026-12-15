@@ -5,22 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About | Pathwise AI</title>
   <meta name="description" content="Why Pathwise AI exists, how it was designed, and the team behind it.">
-  <meta name="theme-color" content="#0b0f1a">
+  <meta name="theme-color" content="#0e1330">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <script>try{var t=localStorage.getItem("pathwise.theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem("pathwise.theme");}catch(e){}if(!t){var h=new Date().getHours();t=h>=7&&h<19?"light":"dark";}document.documentElement.setAttribute("data-theme",t);})();</script>
 </head>
 <body data-page="about">
 <main id="main">
   <header class="page-head">
+    <div class="scene-wrap" data-scene="plain"></div>
     <div class="container">
+      <div class="head-panel">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">About</span></nav>
       <p class="eyebrow">About Pathwise AI</p>
       <h1>Built by students, <span class="grad-text">for students</span></h1>
       <p class="lead">AI showed up in our classrooms faster than anyone could explain it. Pathwise AI is our answer: a clear, interactive, honest guide to understanding and using AI well.</p>
+      </div>
     </div>
   </header>
 
@@ -42,12 +45,14 @@
         <div>
           <h3>Learning science first</h3>
           <p class="muted">Every lesson is short (6–8 minutes) to respect attention spans, ends with key takeaways for review, and is followed by <em>retrieval practice</em> through quizzes and labs. Research shows that retrieving information is one of the most effective ways to remember it.</p>
+          <h3>A story worth finishing</h3>
+          <p class="muted">Students become knights on a quest through three lands, one per module, toward a final battle with Glitchmaw, the Hallucination Dragon. Research on quest-based learning suggests that story and choice support motivation better than leaderboards, so every land is open from the start and there is no leaderboard.</p>
           <h3>Gamification with purpose</h3>
           <p class="muted">XP, levels, and badges reward <em>learning behaviors</em> like finishing lessons, mastering labs, and improving quiz scores. Quiz XP is only awarded for beating your personal best, so the system can't be farmed by guessing.</p>
         </div>
         <div>
           <h3>Accessible to everyone</h3>
-          <p class="muted">Pathwise aims to meet WCAG 2.2 AA guidelines: semantic HTML, full keyboard navigation, visible focus states, screen-reader labels and live announcements, sufficient color contrast in both light and dark themes, and reduced-motion support.</p>
+          <p class="muted">Pathwise aims to meet WCAG 2.2 AA guidelines: semantic HTML, full keyboard navigation, visible focus states, screen-reader labels and live announcements, sufficient color contrast in both the day and night themes, and reduced-motion support.</p>
           <h3>Private by design</h3>
           <p class="muted">There are no accounts, cookies, ads, or analytics. Progress is stored only in your browser's local storage, which suits a site for students under 18.</p>
         </div>
@@ -61,7 +66,7 @@
       <div class="card"><h3>HTML5</h3><p class="muted">Semantic, accessible markup across 8 pages.</p></div>
       <div class="card"><h3>CSS3</h3><p class="muted">A custom design system with tokens, grid, and theming. No frameworks.</p></div>
       <div class="card"><h3>Vanilla JS</h3><p class="muted">Hand-written progress engine, labs, and quizzes. No libraries.</p></div>
-      <div class="card"><h3>Canvas &amp; SVG</h3><p class="muted">Original animated neural network and generated badge art.</p></div>
+      <div class="card"><h3>Original SVG art</h3><p class="muted">Every knight, dragon, castle, and landscape is hand-coded vector art that repaints itself for day and night.</p></div>
     </div>
   </section>
 
@@ -75,6 +80,7 @@
     </div>
   </section>
 </main>
+<script src="js/art.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -1,4 +1,4 @@
-/* Pathwise AI — Dashboard rendering */
+/* Pathwise AI — My Journey (dashboard) */
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -13,28 +13,57 @@
     return Math.floor(s / 86400) + "d ago";
   }
 
+  /* ---------- The Armory ---------- */
+  const OPTIONS = {
+    armor: [["steel", "Steel"], ["gold", "Gold"], ["bronze", "Bronze"], ["obsidian", "Obsidian"]],
+    cape: [["#c23b3b", "Crimson"], ["#2f5fd0", "Royal blue"], ["#2e7d3a", "Forest green"], ["#6a43c2", "Violet"], ["#e08a1e", "Amber"], ["#2b2b3a", "Midnight"]],
+    shield: [["#2f5fd0", "Royal blue"], ["#c23b3b", "Crimson"], ["#2e7d3a", "Forest green"], ["#6a43c2", "Violet"], ["#0f8a8a", "Teal"], ["#3a3a4a", "Iron"]],
+    crest: [["star", "Star"], ["crown", "Crown"], ["sun", "Sun"], ["tree", "Tree"], ["moon", "Moon"], ["cross", "Cross"]],
+  };
+  function buildForge() {
+    const k = Progress.get().knight;
+    const fill = (key, render) => {
+      $("sw-" + key).innerHTML = OPTIONS[key].map(([v, label]) => `<button type="button" class="swatch" data-k="${key}" data-v="${v}" aria-label="${label}" title="${label}" aria-pressed="${k[key] === v}" style="${render(v)}">${key === "crest" ? `<svg viewBox="-12 -12 24 24" fill="currentColor" color="currentColor">${Art.CREST[v]}</svg>` : ""}</button>`).join("");
+    };
+    fill("armor", v => `background:linear-gradient(135deg, ${Art.ARMOR[v].a} 50%, ${Art.ARMOR[v].b} 50%)`);
+    fill("cape", v => `background:${v}`);
+    fill("shield", v => `background:${v}`);
+    fill("crest", () => `background:var(--bg-elev-2);color:var(--brand-2)`);
+    document.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => {
+      Progress.setKnight({ [b.dataset.k]: b.dataset.v });
+      document.querySelectorAll(`.swatch[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      UI.Sound.play("click"); paintKnight();
+    }));
+    const nm = $("k-name"); nm.value = Progress.get().name || "";
+    nm.addEventListener("input", () => { Progress.setName(nm.value); paintNames(); });
+  }
+  function paintKnight() {
+    const svg = UI.knightSVG();
+    $("forge-preview").innerHTML = svg; $("stage").innerHTML = svg;
+  }
+  function paintNames() {
+    const n = Progress.get().name;
+    $("dash-greet").textContent = n ? n + "'s Journey" : "My Journey";
+    $("cert-name").textContent = n || "Your Name";
+  }
+
   function render() {
     const st = Progress.get(), L = Progress.levelInfo();
-    if (st.name) $("dash-greet").textContent = "Welcome back, " + st.name;
+    paintNames(); paintKnight();
 
-    // level ring
-    const C = 326.7;
-    $("ring-fill").style.strokeDashoffset = C - (C * L.pct) / 100;
     $("d-level").textContent = L.level;
     $("d-lname").textContent = L.name;
     $("d-xp").textContent = L.xp.toLocaleString() + " XP";
     $("d-pct").textContent = L.pct + "%";
     $("d-lvlbar").style.width = L.pct + "%";
     $("d-lvlbar-wrap").setAttribute("aria-valuenow", L.pct);
-    $("d-next").innerHTML = L.max ? "Max level reached. You're an AI Navigator!" : `<strong>${L.toNext} XP</strong> to Level ${L.level + 1}: ${esc(L.nextName)}`;
+    $("d-next").innerHTML = L.max ? "Highest rank reached. You are a Legend of the Realm!" : `<strong>${L.toNext} XP</strong> until you become a ${esc(L.nextName)}`;
 
-    // stats
     const lessonTotal = Object.values(Progress.MODULES).reduce((s, m) => s + m.lessons, 0);
     $("s-lessons").textContent = Object.keys(st.lessons).length + "/" + lessonTotal;
     $("s-badges").textContent = Object.keys(st.badges).length + "/" + Progress.BADGES.length;
-    const sk = Progress.streak();
-    $("s-streak").textContent = sk + " 🔥";
-    const days = new Set(st.days); const row = [];
+    $("s-streak").textContent = Progress.streak() + " 🔥";
+    const days = new Set(st.days), row = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -44,64 +73,69 @@
     const qs = Object.values(st.quizzes);
     $("s-quiz").textContent = qs.length ? Math.round(qs.reduce((s, q) => s + q.best / q.total, 0) / qs.length * 100) + "%" : "–";
 
-    // modules
-    $("overall-pill").textContent = Progress.overall().pct + "% overall";
+    $("overall-pill").textContent = Progress.overall().pct + "% of the journey";
+    const won = !!st.boss.won, open = Progress.allModulesDone();
     $("mod-progress").innerHTML = Object.keys(D).map(k => {
       const p = Progress.moduleProgress(k), q = p.quiz;
-      return `<div class="module-card card" data-module="${k}" style="padding:1.2rem">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem"><h3 style="font-size:1.05rem">${esc(D[k].title)}</h3><strong style="color:var(--accent)">${p.pct}%</strong></div>
-        <div class="progress" style="margin:.5rem 0 .8rem"><span style="width:${p.pct}%;background:var(--accent)"></span></div>
-        <p class="muted" style="font-size:.88rem;margin-bottom:.8rem">${p.lessonsDone}/${D[k].lessons.length} lessons · Quiz ${q ? `best ${q.best}/${q.total}` : "not taken"}</p>
-        <a class="btn btn-ghost btn-sm" href="module.html?m=${k}">${p.complete ? "Review" : p.done ? "Continue" : "Start"} →</a></div>`;
-    }).join("");
+      return `<div class="module-card card" data-module="${k}" style="padding:1.1rem">
+        <span class="mc-num">${D[k].land}</span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem"><h3 style="font-size:1.05rem">${esc(D[k].region)}</h3><strong style="color:var(--accent)">${p.pct}%</strong></div>
+        <div class="progress" style="margin:.4rem 0 .7rem"><span style="width:${p.pct}%"></span></div>
+        <p class="muted" style="font-size:.86rem;margin-bottom:.8rem">${esc(D[k].title)}<br>${p.lessonsDone}/${D[k].lessons.length} lessons · Trial ${q ? `best ${q.best}/${q.total}` : "not taken"}</p>
+        <a class="btn btn-ghost btn-sm" href="module.html?m=${k}">${p.complete ? "Revisit" : p.done ? "Continue" : "Enter"} →</a></div>`;
+    }).join("") + `<div class="module-card card" data-module="keep" style="padding:1.1rem">
+        <span class="mc-num">Final battle</span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem"><h3 style="font-size:1.05rem">Glitchmaw's Keep</h3><strong style="color:var(--accent)">${won ? "♛" : open ? "⚔" : "🔒"}</strong></div>
+        <div class="progress" style="margin:.4rem 0 .7rem"><span style="width:${won ? 100 : 0}%"></span></div>
+        <p class="muted" style="font-size:.86rem;margin-bottom:.8rem">${won ? "Dragon defeated!" : open ? "The gates are open." : "Clear all three lands to unseal."}<br>Attempts: ${st.boss.attempts || 0}</p>
+        <a class="btn ${open && !won ? "btn-primary" : "btn-ghost"} btn-sm" href="dragon.html">${won ? "Rematch" : open ? "Face the dragon" : "View the keep"} →</a></div>`;
 
-    // badges
     $("badges").innerHTML = Progress.BADGES.map(b => {
       const got = st.badges[b.id];
       return `<div class="badge ${got ? "earned" : "locked"}" role="img" aria-label="${esc(b.name)} badge, ${got ? "earned" : "locked"}: ${esc(b.desc)}">
-        <div class="badge-icon">${UI.badgeSVG(b)}</div><h4>${esc(b.name)}</h4><p>${got ? "Earned " + new Date(got).toLocaleDateString() : esc(b.desc)}</p></div>`;
+        <div class="badge-icon">${Art.badge(b)}</div><h4>${esc(b.name)}</h4><p>${got ? "Earned " + new Date(got).toLocaleDateString() : esc(b.desc)}</p></div>`;
     }).join("");
 
-    // log
     $("log").innerHTML = st.log.length
       ? st.log.slice(0, 25).map(e => `<li><span>${esc(e.label)}<br><time datetime="${new Date(e.t).toISOString()}">${timeAgo(e.t)}</time></span><span class="xp">+${e.xp} XP</span></li>`).join("")
-      : `<li><span>No activity yet. <a href="module.html?m=foundations#lesson-1">Start your first lesson →</a></span></li>`;
+      : `<li><span>Your quest log is empty. <a href="module.html?m=foundations#lesson-1">Begin your first lesson →</a></span></li>`;
 
-    // certificate
+    // Certificate
     const grad = !!st.badges.graduate;
+    $("cert-box").style.opacity = grad ? "1" : ".6";
+    $("cert-seal").innerHTML = Art.badge(Progress.BADGES.find(b => b.id === "graduate"));
+    $("cert-seal").style.filter = grad ? "none" : "grayscale(1)";
+    $("cert-meta").textContent = grad ? "Knighted " + new Date(st.badges.graduate).toLocaleDateString() + " · " + L.xp + " XP · Rank: " + L.name : "";
     const ctl = $("cert-controls");
-    $("cert").style.opacity = grad ? "1" : ".55";
-    $("cert-name").textContent = st.name || "Your Name";
-    $("cert-meta").textContent = grad ? "Completed " + new Date(st.badges.graduate).toLocaleDateString() + " · " + L.xp + " XP · Level " + L.level + " " + L.name : "";
     if (grad) {
-      ctl.innerHTML = `<div class="field" style="max-width:320px;margin:0 auto 1rem;text-align:left"><label for="cert-input">Name on certificate</label><input id="cert-input" maxlength="60" value="${esc(st.name)}" autocomplete="name"></div>
-        <button type="button" class="btn btn-primary" id="print">🖨 Print / save as PDF</button>`;
-      $("cert-input").addEventListener("input", e => { Progress.setName(e.target.value); $("cert-name").textContent = e.target.value || "Your Name"; });
+      ctl.innerHTML = `<button type="button" class="btn btn-primary" id="print">🖨 Print or save as PDF</button>
+        <p style="font-size:.85rem;margin-top:.6rem;color:#5f4a32">Tip: set your knight's name in the Armory above. It appears on the certificate.</p>`;
       $("print").addEventListener("click", () => window.print());
     } else {
-      const left = Object.keys(D).filter(k => !Progress.moduleProgress(k).complete).map(k => D[k].title);
-      ctl.innerHTML = `<p class="pill">🔒 Locked: complete ${left.map(esc).join(", ")} to unlock</p>`;
+      const left = Object.keys(D).filter(k => !Progress.moduleProgress(k).complete).map(k => D[k].region);
+      ctl.innerHTML = `<p class="pill">🔒 Sealed: ${left.length ? "clear " + left.map(esc).join(", ") + ", then " : ""}defeat Glitchmaw to unlock</p>`;
     }
   }
 
   // data tools
   $("export").addEventListener("click", () => {
-    const code = Progress.exportCode();
-    const fb = $("data-fb");
-    const ok = () => { fb.className = "feedback good"; fb.textContent = "Progress code copied to clipboard."; };
-    try { navigator.clipboard.writeText(code).then(ok, () => { $("import-box").hidden = false; $("import-code").value = code; fb.textContent = "Copy the code from the box above."; }); }
-    catch (e) { $("import-box").hidden = false; $("import-code").value = code; }
+    const code = Progress.exportCode(), fb = $("data-fb");
+    const fallback = () => { $("import-box").hidden = false; $("import-code").value = code; fb.className = "feedback"; fb.textContent = "Copy the code from the box above."; };
+    try { navigator.clipboard.writeText(code).then(() => { fb.className = "feedback good"; fb.textContent = "Progress code copied to clipboard."; }, fallback); } catch (e) { fallback(); }
   });
   $("import").addEventListener("click", () => { $("import-box").hidden = !$("import-box").hidden; if (!$("import-box").hidden) $("import-code").focus(); });
   $("import-go").addEventListener("click", () => {
     const fb = $("data-fb");
-    if (Progress.importCode($("import-code").value)) { fb.className = "feedback good"; fb.textContent = "Progress loaded!"; $("import-box").hidden = true; render(); }
+    if (Progress.importCode($("import-code").value)) { fb.className = "feedback good"; fb.textContent = "Progress loaded!"; $("import-box").hidden = true; buildForge(); render(); }
     else { fb.className = "feedback bad"; fb.textContent = "That code didn't work. Check that you copied all of it."; }
   });
   $("reset").addEventListener("click", () => {
-    if (confirm("Reset ALL progress? This permanently deletes your XP, badges, and quiz scores from this browser.")) { Progress.reset(); render(); }
+    if (confirm("Reset ALL progress? This permanently deletes your XP, badges, knight, and trial scores from this browser.")) {
+      Progress.reset(); try { localStorage.removeItem("pathwise.mapPos"); } catch (e) {} buildForge(); render();
+    }
   });
 
   document.addEventListener("progress:change", render);
+  buildForge();
   render();
 })();

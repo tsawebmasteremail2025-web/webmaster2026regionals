@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>References &amp; Copyright | Pathwise AI</title>
   <meta name="description" content="Sources, copyright information, asset credits, and AI-use disclosure for the Pathwise AI learning portal.">
-  <meta name="theme-color" content="#0b0f1a">
+  <meta name="theme-color" content="#0e1330">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <script>try{var t=localStorage.getItem("pathwise.theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem("pathwise.theme");}catch(e){}if(!t){var h=new Date().getHours();t=h>=7&&h<19?"light":"dark";}document.documentElement.setAttribute("data-theme",t);})();</script>
   <style>
     .refs { padding-left: 0; list-style: none; display: grid; gap: .9rem; }
     .refs li { padding-left: 2.5em; text-indent: -2.5em; color: var(--text-muted); }
@@ -21,11 +21,14 @@
 <body data-page="references">
 <main id="main">
   <header class="page-head">
+    <div class="scene-wrap" data-scene="plain"></div>
     <div class="container">
+      <div class="head-panel">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">References</span></nav>
       <p class="eyebrow">References &amp; copyright</p>
       <h1>Sources &amp; credits</h1>
       <p class="lead">We practice what we teach: every fact is sourced, every asset is credited, and our AI use is disclosed.</p>
+      </div>
     </div>
   </header>
 
@@ -60,14 +63,15 @@
         <div class="table-wrap"><table class="compare-table">
           <thead><tr><th scope="col">Asset</th><th scope="col">Source</th><th scope="col">License</th></tr></thead>
           <tbody>
-            <tr><td>Inter typeface</td><td>Rasmus Andersson via Google Fonts</td><td>SIL Open Font License 1.1</td></tr>
-            <tr><td>Space Grotesk typeface</td><td>Florian Karsten via Google Fonts</td><td>SIL Open Font License 1.1</td></tr>
-            <tr><td>JetBrains Mono typeface</td><td>JetBrains via Google Fonts</td><td>SIL Open Font License 1.1</td></tr>
-            <tr><td>Logo, icons, badges, diagrams</td><td>Original work by the Pathwise AI team (hand-coded SVG)</td><td>Original</td></tr>
-            <tr><td>Neural-network animation</td><td>Original work (HTML Canvas)</td><td>Original</td></tr>
+            <tr><td>Cinzel typeface (headings)</td><td>Natanael Gama via Google Fonts</td><td>SIL Open Font License 1.1</td></tr>
+            <tr><td>Nunito typeface (body text)</td><td>Vernon Adams and contributors via Google Fonts</td><td>SIL Open Font License 1.1</td></tr>
+            <tr><td>Knight, Glitchmaw the dragon, castle, landscapes, quest map</td><td>Original illustrations by the Pathwise AI team (hand-coded SVG)</td><td>Original</td></tr>
+            <tr><td>Logo, icons, heraldic badges, diagrams</td><td>Original work by the Pathwise AI team (hand-coded SVG)</td><td>Original</td></tr>
+            <tr><td>Sound effects</td><td>Original, synthesized live in the browser with the Web Audio API (no audio files)</td><td>Original</td></tr>
+            <tr><td>Story, characters &amp; place names</td><td>Original writing by the Pathwise AI team</td><td>Original</td></tr>
             <tr><td>All lesson, quiz, and lab text</td><td>Original writing by the Pathwise AI team</td><td>Original</td></tr>
           </tbody></table></div>
-        <p class="muted" style="font-size:.9rem;margin-top:1rem">No stock photos, templates, CSS frameworks, or JavaScript libraries were used. Product categories are described generically; any product names mentioned belong to their respective owners.</p>
+        <p class="muted" style="font-size:.9rem;margin-top:1rem">No stock photos, clip art, game assets, templates, CSS frameworks, or JavaScript libraries were used. Product categories are described generically; any product names mentioned belong to their respective owners.</p>
       </div>
       <div class="card">
         <h2 style="font-size:1.4rem">Copyright &amp; documentation</h2>
@@ -83,6 +87,7 @@
     </div>
   </section>
 </main>
+<script src="js/art.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/app.js"></script>
 <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>

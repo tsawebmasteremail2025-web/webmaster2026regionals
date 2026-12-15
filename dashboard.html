@@ -3,84 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Dashboard | Pathwise AI</title>
-  <meta name="description" content="Track your Pathwise AI progress: XP, level, badges, module completion, streaks, and your completion certificate.">
-  <meta name="theme-color" content="#0b0f1a">
+  <title>My Journey | Pathwise AI</title>
+  <meta name="description" content="Track your Pathwise AI quest: design your knight, see your rank, XP, badges, land progress, streak, and your knighthood certificate.">
+  <meta name="theme-color" content="#0e1330">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <script>try{var t=localStorage.getItem("pathwise.theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem("pathwise.theme");}catch(e){}if(!t){var h=new Date().getHours();t=h>=7&&h<19?"light":"dark";}document.documentElement.setAttribute("data-theme",t);})();</script>
 </head>
 <body data-page="dashboard">
 <main id="main">
   <header class="page-head no-print">
+    <div class="scene-wrap" data-scene="plain"></div>
     <div class="container">
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Dashboard</span></nav>
-      <p class="eyebrow">Progress dashboard</p>
-      <h1 id="dash-greet">Your learning journey</h1>
-      <p class="lead">Everything you've earned, in one place. Progress is saved automatically in this browser.</p>
+      <div class="head-panel">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">My Journey</span></nav>
+        <p class="eyebrow">Progress dashboard</p>
+        <h1 id="dash-greet">My Journey</h1>
+        <p class="lead">Your knight, your rank, and everything you've earned. Progress saves automatically in this browser.</p>
+      </div>
     </div>
   </header>
 
-  <div class="container no-print" style="display:grid;gap:1.25rem;padding-bottom:20px">
-    <!-- Level + stats -->
-    <section class="dash-top" aria-label="Level and stats">
+  <div class="container no-print" style="display:grid;gap:1.5rem;padding-top:32px">
+    <!-- Rank + stats -->
+    <section class="dash-top" aria-label="Rank and stats">
       <div class="card level-card">
-        <div class="ring">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-            <circle class="ring-track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
-            <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
-          </svg>
-          <div class="ring-center"><div><span>Level</span><strong id="d-level">1</strong></div></div>
-        </div>
+        <div class="knight-stage" id="stage"></div>
         <div style="flex:1;min-width:220px">
-          <h2 style="font-size:1.7rem;margin-bottom:.2rem" id="d-lname">Curious Beginner</h2>
-          <p class="muted" id="d-next" style="margin-bottom:1rem"></p>
+          <span class="rank-badge">Rank <span id="d-level">1</span> of 8</span>
+          <h2 style="font-size:1.8rem;margin:.2rem 0" id="d-lname">Wanderer</h2>
+          <p class="muted" id="d-next" style="margin-bottom:1rem;font-weight:700"></p>
           <div class="progress-label"><span id="d-xp">0 XP</span><span id="d-pct">0%</span></div>
-          <div class="progress grad" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" id="d-lvlbar-wrap"><span id="d-lvlbar"></span></div>
+          <div class="progress grad" role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="100" id="d-lvlbar-wrap"><span id="d-lvlbar"></span></div>
         </div>
       </div>
       <div class="stat-grid">
         <div class="stat"><strong id="s-lessons">0/12</strong><span>Lessons completed</span></div>
         <div class="stat"><strong id="s-badges">0/13</strong><span>Badges earned</span></div>
-        <div class="stat"><strong id="s-streak">0 🔥</strong><span>Day streak</span><div class="streak-days" id="streak-days" aria-hidden="true"></div></div>
-        <div class="stat"><strong id="s-quiz">–</strong><span>Average best quiz score</span></div>
+        <div class="stat"><strong id="s-streak">0 🔥</strong><span>Campfire streak (days)</span><div class="streak-days" id="streak-days" aria-hidden="true"></div></div>
+        <div class="stat"><strong id="s-quiz">–</strong><span>Average best trial score</span></div>
       </div>
     </section>
 
-    <!-- Modules -->
+    <!-- Lands -->
     <section class="card" aria-labelledby="mp-h">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
-        <h2 id="mp-h" style="font-size:1.4rem;margin:0">Module progress</h2>
-        <span class="pill" id="overall-pill">0% overall</span>
+        <h2 id="mp-h" style="font-size:1.4rem;margin:0">Lands of the realm</h2>
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="pill" id="overall-pill">0% of the journey</span><a class="btn btn-ghost btn-sm" href="learn.html">Open the map</a></div>
       </div>
-      <div class="grid grid-3" id="mod-progress"></div>
+      <div class="grid grid-4" id="mod-progress"></div>
+    </section>
+
+    <!-- Knight forge -->
+    <section class="card" id="forge" aria-labelledby="forge-h">
+      <h2 id="forge-h" style="font-size:1.4rem">The Armory: design your knight</h2>
+      <p class="muted">Your knight appears on the Quest Map, in every land, and in the final battle.</p>
+      <div class="forge-grid">
+        <div class="forge-preview" id="forge-preview"></div>
+        <div>
+          <div class="field forge-row" style="max-width:360px"><label for="k-name">Knight's name</label><input id="k-name" maxlength="40" placeholder="e.g. Sir Avery the Curious" autocomplete="off"></div>
+          <div class="forge-row"><span id="lbl-armor">Armor</span><div class="swatches" role="group" aria-labelledby="lbl-armor" id="sw-armor"></div></div>
+          <div class="forge-row"><span id="lbl-cape">Cape &amp; plume</span><div class="swatches" role="group" aria-labelledby="lbl-cape" id="sw-cape"></div></div>
+          <div class="forge-row"><span id="lbl-shield">Shield &amp; tabard</span><div class="swatches" role="group" aria-labelledby="lbl-shield" id="sw-shield"></div></div>
+          <div class="forge-row"><span id="lbl-crest">Crest</span><div class="swatches" role="group" aria-labelledby="lbl-crest" id="sw-crest"></div></div>
+        </div>
+      </div>
     </section>
 
     <!-- Badges -->
     <section class="card" aria-labelledby="b-h">
-      <h2 id="b-h" style="font-size:1.4rem">Badge collection</h2>
-      <p class="muted">Locked badges show what to do next. Each badge you unlock adds +25 XP.</p>
+      <h2 id="b-h" style="font-size:1.4rem">Hall of Badges</h2>
+      <p class="muted">Locked badges show you how to earn them. Each badge adds +25 XP.</p>
       <div class="badge-grid" id="badges"></div>
     </section>
 
     <div class="grid grid-2">
-      <!-- Activity -->
       <section class="card" aria-labelledby="a-h">
-        <h2 id="a-h" style="font-size:1.4rem">Recent activity</h2>
+        <h2 id="a-h" style="font-size:1.4rem">Quest log</h2>
         <ul class="activity-log" id="log"></ul>
       </section>
-      <!-- Data -->
       <section class="card" aria-labelledby="data-h">
-        <h2 id="data-h" style="font-size:1.4rem">Your data</h2>
-        <p class="muted">Pathwise has no accounts. To move progress to another device or share it with a teacher, copy your progress code.</p>
+        <h2 id="data-h" style="font-size:1.4rem">Your saved progress</h2>
+        <p class="muted">Pathwise has no accounts. To move your progress to another device or share it with a teacher, copy your progress code.</p>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost btn-sm" id="export">Copy progress code</button>
           <button type="button" class="btn btn-ghost btn-sm" id="import">Import code</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="reset" style="color:var(--bad)">Reset progress</button>
+          <button type="button" class="btn btn-danger btn-sm" id="reset">Reset progress</button>
         </div>
         <div class="field" id="import-box" hidden style="margin-top:1rem">
           <label for="import-code">Paste a progress code</label>
@@ -93,19 +104,22 @@
   </div>
 
   <!-- Certificate -->
-  <section class="container section-tight" aria-labelledby="cert-h">
-    <div class="certificate" id="cert">
-      <p class="eyebrow" style="justify-content:center">Certificate of Completion</p>
-      <h2 id="cert-h">Pathwise AI · AI Literacy Program</h2>
-      <p class="muted" style="margin:0">This certifies that</p>
-      <div class="cert-name grad-text" id="cert-name">Your Name</div>
-      <p class="muted" style="max-width:56ch;margin:0 auto 1rem">has completed all three modules (AI Foundations, AI Tools &amp; Techniques, and Ethical AI Use), demonstrating an understanding of how AI works and how to use it effectively and responsibly.</p>
-      <p style="font-family:var(--font-mono);font-size:.9rem" id="cert-meta"></p>
-      <div class="no-print" id="cert-controls" style="margin-top:1.5rem"></div>
+  <section class="container section-tight" id="cert" aria-labelledby="cert-h">
+    <div class="certificate" id="cert-box">
+      <p class="eyebrow" style="justify-content:center">By royal decree</p>
+      <h2 id="cert-h">Certificate of Knighthood</h2>
+      <p class="muted" style="margin:0">Pathwise AI · AI Literacy Quest</p>
+      <p class="muted" style="margin:1rem 0 0">Let it be known throughout the realm that</p>
+      <div class="cert-name" id="cert-name">Your Name</div>
+      <p class="muted" style="max-width:58ch;margin:0 auto 1rem">has cleared Neuralwood Forest (AI Foundations), Promptforge Village (AI Tools &amp; Techniques), and Integrity Peaks (Ethical AI Use), and defeated Glitchmaw, the Hallucination Dragon, showing that they understand how AI works and how to use it effectively and responsibly.</p>
+      <p style="font-weight:800;font-size:.92rem" id="cert-meta"></p>
+      <div class="cert-seal" id="cert-seal"></div>
+      <div class="no-print" id="cert-controls" style="margin-top:1.2rem"></div>
     </div>
   </section>
 </main>
 
+<script src="js/art.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/modules-data.js"></script>
 <script src="js/app.js"></script>

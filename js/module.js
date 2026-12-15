@@ -15,28 +15,30 @@
     return;
   }
 
-  document.title = mod.title + " | Pathwise AI";
+  document.title = mod.region + ": " + mod.title + " | Pathwise AI";
   document.body.style.setProperty("--accent", `var(--mod-${modKey})`);
   const keys = Object.keys(window.MODULE_DATA);
   const nextMod = keys[keys.indexOf(modKey) + 1];
   const N = mod.lessons.length;
 
   root.innerHTML = `
-    <header class="page-head"><div class="container">
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="learn.html">Learn</a> / <span aria-current="page">${esc(mod.title)}</span></nav>
-      <p class="eyebrow" style="color:var(--accent)">Module ${mod.num}</p>
-      <h1>${esc(mod.title)}</h1>
-      <p class="lead">${esc(mod.tagline)}</p>
-    </div></header>
+    <header class="page-head">
+      <div class="scene-wrap">${Art.scene(modKey, { knight: Progress.get().knight })}</div>
+      <div class="container"><div class="head-panel">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="learn.html">Quest Map</a> / <span aria-current="page">${esc(mod.region)}</span></nav>
+      <p class="eyebrow" style="color:var(--accent)">${mod.land} · Module ${mod.num}: ${esc(mod.title)}</p>
+      <h1>${esc(mod.region)}</h1>
+      <p class="lead">${esc(mod.story)}</p>
+    </div></div></header>
     <div class="container module-layout">
       <aside class="module-sidebar" aria-label="Module contents">
         <div class="card">
-          <div class="progress-label"><span>Module progress</span><span id="mp-pct">0%</span></div>
+          <div class="progress-label"><span>Land cleared</span><span id="mp-pct">0%</span></div>
           <div class="progress"><span id="mp-bar" style="background:var(--accent)"></span></div>
           <ol class="lesson-nav" id="lesson-nav"></ol>
         </div>
         <div class="card" style="margin-top:1rem">
-          <h3 style="font-size:1rem">You'll be able to…</h3>
+          <h3 style="font-size:1rem">⚔ Your quest goals</h3>
           <ul style="padding-left:1.1rem;margin:0;font-size:.9rem;color:var(--text-muted)">${mod.outcomes.map(o => `<li>${esc(o)}</li>`).join("")}</ul>
         </div>
       </aside>
@@ -61,7 +63,7 @@
     const qDone = q && q.best / q.total >= Progress.PASS_RATIO;
     nav.innerHTML = mod.lessons.map((l, i) => `<li class="${Progress.isLessonDone(modKey, i) ? "done" : ""}">
         <button type="button" data-step="${i}" ${i === idx ? 'aria-current="step"' : ""}><span class="ln-dot"><span>${i + 1}</span></span><span>${esc(l.title)}</span></button></li>`).join("") +
-      `<li class="${qDone ? "done" : ""}"><button type="button" data-step="${N}" ${idx === N ? 'aria-current="step"' : ""}><span class="ln-dot"><span>?</span></span><span>Module Quiz${q ? ` · best ${q.best}/${q.total}` : ""}</span></button></li>`;
+      `<li class="trial ${qDone ? "done" : ""}"><button type="button" data-step="${N}" ${idx === N ? 'aria-current="step"' : ""}><span class="ln-dot"><span>★</span></span><span>Trial: Module Quiz${q ? ` · best ${q.best}/${q.total}` : ""}</span></button></li>`;
     nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
     const p = Progress.moduleProgress(modKey);
     document.getElementById("mp-pct").textContent = p.pct + "%";
@@ -81,17 +83,17 @@
         <span class="pill accent">Lesson ${i + 1} of ${N}</span>
         <span class="pill">⏱ ${l.minutes} min</span>
         <span class="pill">+${Progress.XP.lesson} XP</span>
-        ${act ? `<span class="pill">🧪 Activity +${Progress.XP.activity} XP</span>` : ""}
+        ${act ? `<span class="pill">🛡 Training +${Progress.XP.activity} XP</span>` : ""}
         ${done ? '<span class="pill ok">✓ Completed</span>' : ""}
       </div>
       <h2 id="lesson-title" tabindex="-1">${esc(l.title)}</h2>
       <div class="lesson-body">${l.html}</div>
-      ${act ? `<section class="activity" aria-labelledby="act-title"><div class="activity-head"><h3 id="act-title">🧪 ${esc(act.title)}</h3>
+      ${act ? `<section class="activity" aria-labelledby="act-title"><div class="activity-head"><h3 id="act-title">🛡 Training: ${esc(act.title)}</h3>
         <span class="activity-status ${Progress.isActivityDone(l.activity) ? "done" : ""}" id="act-status">${Progress.isActivityDone(l.activity) ? "✓ Completed" : "+" + Progress.XP.activity + " XP"}</span></div><div id="act-body"></div></section>` : ""}
       <div class="takeaways"><h4>🔑 Key takeaways</h4><ul>${l.takeaways.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
       <div class="lesson-actions">
-        ${i > 0 ? `<button type="button" class="btn btn-ghost" id="prev">← Previous</button>` : `<a class="btn btn-ghost" href="learn.html">← All modules</a>`}
-        <button type="button" class="btn btn-primary" id="next">${done ? (i === N - 1 ? "Go to quiz →" : "Next lesson →") : (i === N - 1 ? "Complete & take quiz →" : "Complete & continue →")}</button>
+        ${i > 0 ? `<button type="button" class="btn btn-ghost" id="prev">← Previous</button>` : `<a class="btn btn-ghost" href="learn.html">← Quest Map</a>`}
+        <button type="button" class="btn btn-primary" id="next">${done ? (i === N - 1 ? "Face the trial →" : "Next lesson →") : (i === N - 1 ? "Complete & face the trial →" : "Complete & continue →")}</button>
       </div></article>`;
     if (act) {
       act.render(stage.querySelector("#act-body"), () => {
@@ -112,10 +114,12 @@
     const qs = mod.quiz;
     const prev = Progress.get().quizzes[modKey];
     stage.innerHTML = `<article class="lesson card quiz" style="padding:clamp(1.3rem,4vw,2.4rem);--accent:var(--mod-${modKey})">
+      <div class="trial-banner"><div class="tb-icon">${Art.badge({ id: "trial-" + modKey, hue: { foundations: 125, tools: 22, ethics: 265 }[modKey], icon: "star" })}</div>
+        <div><strong style="font-family:var(--font-display);font-size:1.15rem">${esc(mod.trial.name)}</strong><p class="muted" style="margin:.2rem 0 0;font-style:italic">${esc(mod.trial.intro)}</p></div></div>
       <div class="lesson-head"><span class="pill accent">Module Quiz</span><span class="pill">${qs.length} questions</span><span class="pill">+${Progress.XP.quizCorrect} XP per new correct</span><span class="pill">Pass: ${Math.ceil(qs.length * Progress.PASS_RATIO)}/${qs.length}</span>
       ${prev ? `<span class="pill ok">Best: ${prev.best}/${prev.total}</span>` : ""}</div>
       <h2 id="lesson-title" tabindex="-1">Check your understanding</h2>
-      <p class="muted">Pass the quiz to complete the module. You can retake it anytime. XP is only awarded when you beat your best score.</p>
+      <p class="muted">Pass the trial to clear ${esc(mod.region)}. You can retry anytime. XP is only awarded when you beat your best score.</p>
       <form id="quiz-form" novalidate>
         ${qs.map((q, i) => `<div class="quiz-q"><fieldset><legend>${i + 1}. ${esc(q.q)}</legend>
           ${q.options.map((o, j) => `<label class="quiz-opt"><input type="radio" name="q${i}" value="${j}" required><span>${esc(o)}</span></label>`).join("")}
@@ -155,16 +159,17 @@
       const r = stage.querySelector("#quiz-result");
       r.innerHTML = `<div class="quiz-result">
         <div class="big-num grad-text" style="font-size:3rem">${correct}/${qs.length}</div>
-        <h3>${correct === qs.length ? "Perfect score! 🎉" : pass ? "You passed! ✅" : "Almost there. Review and retry."}</h3>
-        <p class="muted">${p.complete ? "Module complete." : pass ? "Finish any remaining lessons to complete the module." : `You need ${Math.ceil(qs.length * Progress.PASS_RATIO)} correct to pass. Read the explanations above, then try again.`}</p>
+        <h3>${correct === qs.length ? "Flawless victory! 🎉" : pass ? "Trial passed! ⚔" : "Not yet, brave knight. Study and try again."}</h3>
+        <p class="muted">${p.complete ? (nextMod ? `${esc(mod.region)} is cleared! The road to ${esc(window.MODULE_DATA[nextMod].region)} is open.` : Progress.allModulesDone() ? "All three lands are cleared. The gates of Glitchmaw's Keep are open!" : `${esc(mod.region)} is cleared! Finish the other lands to unseal Glitchmaw's Keep.`) : pass ? "Finish any remaining lessons to clear this land." : `You need ${Math.ceil(qs.length * Progress.PASS_RATIO)} correct to pass. Read the explanations above, then try again.`}</p>
         <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost" id="retake">↺ Retake quiz</button>
-          ${p.complete && nextMod ? `<a class="btn btn-primary" href="module.html?m=${nextMod}">Next module: ${esc(window.MODULE_DATA[nextMod].title)} →</a>` : ""}
-          ${p.complete && !nextMod ? `<a class="btn btn-primary" href="dashboard.html">View dashboard →</a>` : ""}
-          ${!p.complete && pass ? `<a class="btn btn-primary" href="dashboard.html">View dashboard →</a>` : ""}
+          ${p.complete && nextMod ? `<a class="btn btn-primary" href="module.html?m=${nextMod}">Travel to ${esc(window.MODULE_DATA[nextMod].region)} →</a>` : ""}
+          ${p.complete && !nextMod ? `<a class="btn btn-primary" href="${Progress.allModulesDone() ? "dragon.html" : "learn.html"}">${Progress.allModulesDone() ? "Face the dragon →" : "Back to the map →"}</a>` : ""}
+          ${!p.complete && pass ? `<a class="btn btn-primary" href="learn.html">Back to the map →</a>` : ""}
         </div></div>`;
       r.querySelector("#retake").addEventListener("click", () => { renderQuiz(); focusTitle(); });
       if (correct === qs.length) UI.confetti();
+      UI.Sound.play(pass ? "win" : "hurt");
       r.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }

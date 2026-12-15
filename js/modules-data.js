@@ -11,6 +11,10 @@ window.MODULE_DATA = {
   foundations: {
     num: "01",
     title: "AI Foundations",
+    region: "Neuralwood Forest",
+    land: "Land I",
+    story: "Deep in Neuralwood, the trees are wired like a giant brain. Learn how the forest thinks, and you'll understand how every AI works.",
+    trial: { name: "The Trial of the Elder Oak", intro: "The Elder Oak blocks the forest path. \"Answer my riddles about how machines think, young one, and the way to Promptforge Village will open.\"" },
     tagline: "What AI actually is, how machines learn, and what's going on inside a chatbot.",
     outcomes: [
       "Explain the difference between AI, machine learning, and deep learning",
@@ -154,6 +158,10 @@ window.MODULE_DATA = {
   tools: {
     num: "02",
     title: "AI Tools & Techniques",
+    region: "Promptforge Village",
+    land: "Land II",
+    story: "In Promptforge, smiths hammer words into powerful prompts. Learn to choose the right AI tool, craft prompts that work, and test every blade you forge.",
+    trial: { name: "The Trial of the Master Smith", intro: "The Master Smith wipes soot from her brow. \"A true knight knows their tools. Prove it, and I'll show you the road to Integrity Peaks.\"" },
     tagline: "The AI toolbox, prompting that gets results, studying smarter, and checking every answer.",
     outcomes: [
       "Choose the right kind of AI tool for a task",
@@ -312,6 +320,10 @@ window.MODULE_DATA = {
   ethics: {
     num: "03",
     title: "Ethical AI Use",
+    region: "Integrity Peaks",
+    land: "Land III",
+    story: "Only knights with honor can climb Integrity Peaks. Here you'll face the toughest questions: honesty, fairness, privacy, and the power of fakes.",
+    trial: { name: "The Trial of the Summit Sage", intro: "At the snowy summit, the Sage speaks softly. \"Power without honor makes dragons, not knights. Show me your judgment, and the gates of Glitchmaw's Keep will unseal.\"" },
     tagline: "Academic integrity, bias, privacy, and being a responsible citizen in an AI world.",
     outcomes: [
       "Apply the AI-use spectrum and disclose AI use properly",
@@ -464,3 +476,41 @@ window.MODULE_DATA = {
     ],
   },
 };
+
+/* ==========================================================================
+   FINAL BATTLE — Glitchmaw, the Hallucination Dragon
+   Mixed review questions drawn from all three lands.
+   ========================================================================== */
+window.BOSS_DATA = {
+  name: "Glitchmaw",
+  title: "the Hallucination Dragon",
+  taunts: [
+    "87.3% of all facts are made up on the spot. I should know. I made that one up!",
+    "Why check sources when I sound SO confident?",
+    "Just copy my answer. Your teacher will never know! Mwahaha!",
+    "Paste your password here, little knight. I'll keep it safe… in my belly.",
+    "I wrote that citation myself. It's totally a real book. Probably.",
+    "Deepfakes are harmless fun! Nobody gets hurt, right?",
+    "My training data is perfectly fair. I only learned from people exactly like me!",
+    "Tokens? Weights? You'll never understand how I work!",
+    "Why disclose AI use? Secrets are so much more fun.",
+    "Temperature up! Let's make everything a little more… creative.",
+  ],
+  questions: [
+    { q: "Glitchmaw hands you a shocking statistic with no source. What do you do?", options: ["Use it, it sounds official", "Verify it with credible sources before using it", "Round it to a nicer number", "Ask Glitchmaw if it's sure"], answer: 1, explain: "Unsourced numbers are a classic hallucination. Check them with independent, credible sources." },
+    { q: "Which best describes deep learning?", options: ["Any computer program", "Machine learning that uses neural networks with many layers", "Memorizing a database", "AI that thinks like a human"], answer: 1, explain: "Deep learning is a type of machine learning built on many-layered neural networks." },
+    { q: "In an artificial neuron, what does the bias do?", options: ["Makes the AI unfair", "Shifts how easily the neuron activates", "Stores the training data", "Deletes weak inputs"], answer: 1, explain: "Bias is a constant added inside the neuron that shifts its output. Different from unfair bias!" },
+    { q: "Turning up a language model's temperature makes its output…", options: ["More factual", "Faster", "More varied and less predictable", "Shorter"], answer: 2, explain: "Higher temperature means more adventurous token choices: creative, but also more random." },
+    { q: "Which prompt best follows the RTCF framework?", options: ['“history help”', '“Write my essay.”', '“Act as a history tutor. Explain the causes of WWI to a 10th grader who knows about alliances. Use 4 bullet points.”', '“Tell me everything about everything.”'], answer: 2, explain: "It gives a Role, a Task, Context about the learner, and a Format." },
+    { q: 'Your teacher says “No AI” for an in-class essay. Glitchmaw offers to help. You…', options: ["Use it just for the intro", "Write it entirely yourself", "Use it but don't tell", "Ask a friend to use it for you"], answer: 1, explain: "Follow the policy for that assignment. No AI means no AI." },
+    { q: "A face-recognition model trained mostly on one group performs worse on others. What is this?", options: ["A hallucination", "Algorithmic bias from unrepresentative data", "A knowledge cutoff", "High temperature"], answer: 1, explain: "When training data doesn't represent everyone, the model can be less accurate and unfair for some groups." },
+    { q: "Which is safest to paste into a public AI chatbot?", options: ["Your login password", "A friend's private messages", 'Your own paragraph with names replaced by “Student A”', "Your address and schedule"], answer: 2, explain: "Anonymized work you wrote yourself is low risk. Never share passwords or other people's private info." },
+    { q: "What is a token in a language model?", options: ["A coin used to pay for AI", "A small chunk of text, like a word or part of a word", "A password", "A type of neural network"], answer: 1, explain: "Models read and write text in tokens, small pieces of words." },
+    { q: "Reinforcement learning teaches an AI using…", options: ["Labeled answer keys", "Rewards and penalties for its actions", "Only unlabeled data", "Copying human essays"], answer: 1, explain: "The agent tries actions and learns from rewards and penalties over many attempts." },
+    { q: "A viral video shows a celebrity saying something outrageous. What's the best first check?", options: ["Look for weird blinking", "Find the original source and see if credible news confirms it", "Share it to ask friends", "Trust it if it looks real"], answer: 1, explain: "Context checks (source and corroboration) beat visual clues as deepfakes improve." },
+    { q: "A good AI-use disclosure includes…", options: ['Just “AI was used”', "The tool, what you used it for, and how you changed the output", "Nothing, if the work is good", "Your chat password"], answer: 1, explain: "Be specific and honest: tool, purpose, and what you did with the result." },
+    { q: "Why shouldn't you fully trust AI-writing detectors?", options: ["They are always right", "They can wrongly flag human writing", "They only work on Fridays", "They read your mind"], answer: 1, explain: "Detectors make mistakes. Saving your drafts and notes is the best proof of your process." },
+    { q: "What does a model's knowledge cutoff mean?", options: ["It refuses long questions", "It may not know about events after a certain date", "It deletes old data", "It stops working at midnight"], answer: 1, explain: "Training data ends at a date, so recent events may be unknown unless the tool can search the web." },
+  ],
+};
+

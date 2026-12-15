@@ -4,6 +4,8 @@
 
 Pathwise AI is an interactive, gamified portal that teaches high school students (grades 9–12) how AI works, how to use AI tools effectively, and how to use AI ethically in school.
 
+It is told as a quest. The student plays a knight who travels through three lands (Neuralwood Forest, Promptforge Village and Integrity Peaks), passes each land's trial, and then storms Glitchmaw's Keep to defeat **Glitchmaw, the Hallucination Dragon** in a final quiz battle. The site has a day theme and a night theme, and all art is original hand-coded SVG.
+
 ## Required elements → where they are
 
 | Requirement | Implementation |
@@ -11,25 +13,29 @@ Pathwise AI is an interactive, gamified portal that teaches high school students
 | Educational module: fundamental AI concepts | `module.html?m=foundations`: 4 lessons + 3 labs (learning-type sorter, neuron tuner, "be the language model") + quiz |
 | Educational module: practical AI tools/techniques | `module.html?m=tools`: 4 lessons + Prompt Builder Lab + Spot the Hallucination + quiz |
 | Educational module: ethical AI usage | `module.html?m=ethics`: 4 lessons + Integrity Dilemmas + quiz |
-| Gamification | XP, 8 levels, 13 generated SVG badges, level-up celebrations, day streaks, certificate |
-| Progress tracking | `dashboard.html`: level ring, per-module progress, badge collection, activity log, export/import |
+| Gamification | XP, 8 knight ranks, 13 heraldic SVG badges, rank-up ceremony, campfire streaks, customizable knight (Armory), boss battle, Certificate of Knighthood |
+| Progress tracking | `learn.html`: illustrated Quest Map with the knight's position on the road · `dashboard.html` (My Journey): rank, XP, per-land progress, Hall of Badges, quest log, export/import |
+| Final challenge | `dragon.html`: unlocks when all three lands are cleared. 10 hits beat the dragon, 3 hearts to lose. Winning gives +200 XP, the Dragonslayer badge and the certificate. Includes a no-reward practice battle. |
 
 ## Pages
-`index.html` · `learn.html` · `module.html` · `dashboard.html` · `glossary.html` · `about.html` · `references.html` · `work-log.html`
+`index.html` · `learn.html` (Quest Map) · `module.html` · `dragon.html` · `dashboard.html` · `glossary.html` · `about.html` · `references.html` · `work-log.html`
 
 ## Tech
 Hand-written HTML5, CSS3 and vanilla JavaScript. No frameworks, libraries or templates. Progress is stored in `localStorage`. No accounts, cookies or tracking.
 
 ```
-css/styles.css        design system (tokens, light/dark themes, components)
-js/progress.js        XP / level / badge / streak engine
-js/app.js             header, footer, theme, toasts, level-up modal, confetti, hero animation
+css/styles.css        "Quest" design system (day/night tokens, plaques, scenes, battle, animations)
+js/art.js             original SVG art: knight, dragon, castle, scenery, badges, scenes
+js/map.js             interactive Quest Map
+js/battle.js          Glitchmaw boss battle
+js/progress.js        XP / rank / badge / streak / knight / boss engine
+js/app.js             header, footer, day/night, sound effects (Web Audio), toasts, rank-up modal, confetti
 js/modules-data.js    all lesson + quiz content
 js/activities.js      the 6 interactive labs
 js/module.js          lesson/quiz player
 js/dashboard.js       dashboard
-js/glossary.js        searchable glossary
-js/cards.js           module cards
+js/glossary.js        searchable glossary (Spellbook)
+js/cards.js           land cards
 ```
 
 ## Run locally

@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Pathwise AI — Final battle: Glitchmaw, the Hallucination Dragon
+   A mixed review quiz as a boss fight. Each correct answer strikes the
+   dragon (10 hits to win). Each wrong answer costs one of 3 hearts.
+   ========================================================================== */
+(function () {
+  "use strict";
+  const root = document.getElementById("battle-root");
+  const B = window.BOSS_DATA, D = window.MODULE_DATA;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const HEART = (lost) => `<svg viewBox="0 0 24 22" class="${lost ? "lost" : ""}" aria-hidden="true"><path d="M12 21S2 14.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5C22 14.5 12 21 12 21z" fill="#e0394b" stroke="var(--ink-line)" stroke-width="2"/><path d="M6 6.5a2.5 2.5 0 0 1 3-1" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
+  const HITS = 10, MAX_HEARTS = 3;
+  const sfx = n => UI.Sound.play(n);
+
+  function gate() {
+    const icons = { foundations: "shield", tools: "tool", ethics: "crown" }, hues = { foundations: 125, tools: 22, ethics: 265 };
+    root.innerHTML = `<section class="container section-tight"><div class="card center" style="padding:clamp(1.5rem,4vw,2.5rem)">
+      <p class="eyebrow" style="justify-content:center">The gates are sealed</p>
+      <h2>Three seals guard Glitchmaw's Keep</h2>
+      <p class="lead">Each seal breaks when you clear a land: finish its lessons and pass its trial. Break all three to face the dragon for real.</p>
+      <div class="seal-row">${Object.keys(D).map(k => {
+        const lit = Progress.moduleProgress(k).complete;
+        return `<a class="seal ${lit ? "lit" : ""}" href="module.html?m=${k}" style="text-decoration:none"><div class="seal-disc">${Art.badge({ id: "seal-" + k, hue: hues[k], icon: icons[k] })}</div>${esc(D[k].region)}<br><small>${lit ? "✓ Seal broken" : Progress.moduleProgress(k).pct + "% cleared"}</small></a>`;
+      }).join("")}</div>
+      <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="learn.html">Return to the Quest Map</a>
+        <button class="btn btn-ghost" type="button" id="practice">Practice battle (no rewards)</button>
+      </div></div></section>`;
+    root.querySelector("#practice").addEventListener("click", () => intro(true));
+  }
+
+  function intro(practice) {
+    const won = !!Progress.get().boss.won;
+    root.innerHTML = `<section class="container section-tight"><div class="card" style="padding:clamp(1.5rem,4vw,2.5rem)">
+      <div class="dragon-feature">
+        <div class="dragon-art">${Art.dragon()}</div>
+        <div>
+          <p class="eyebrow">${practice ? "Practice battle · no XP or badges" : won ? "Rematch · for glory" : "The final battle"}</p>
+          <h2>${B.name}, ${B.title}</h2>
+          <p class="lead">Glitchmaw grows stronger with every made-up fact, fake citation, and shortcut. Only a knight who understands AI, uses it wisely, and uses it honestly can defeat it.</p>
+          <ul style="font-weight:700;padding-left:1.2rem">
+            <li>⚔ Each correct answer strikes the dragon. ${HITS} strikes wins the battle.</li>
+            <li>❤ Each wrong answer costs a heart. Lose all ${MAX_HEARTS} and you must retreat.</li>
+            <li>📜 Questions come from all three lands. You'll see an explanation after every answer.</li>
+          </ul>
+          <button class="btn btn-primary" type="button" id="start">Draw your sword ⚔</button>
+        </div>
+      </div></div></section>`;
+    const b = root.querySelector("#start"); b.focus();
+    b.addEventListener("click", () => fight(practice));
+  }
+
+  function fight(practice) {
+    if (!practice) Progress.bossAttempt();
+    const st = Progress.get(), L = Progress.levelInfo();
+    const qs = shuffle(B.questions), taunts = shuffle(B.taunts);
+    let hp = HITS, hearts = MAX_HEARTS, qi = 0, locked = false;
+
+    root.innerHTML = `<section class="container section-tight">
+      <div class="arena" id="arena">
+        <div class="scene-wrap">${Art.scene("keep", { knight: st.knight })}</div>
+        <div class="hud">
+          <div class="hud-box"><strong>${esc(st.name || "Sir Knight")}</strong><span class="muted" style="font-size:.8rem;font-weight:800">${esc(L.name)}</span><div class="hearts" id="hearts" aria-label="Hearts"></div></div>
+          <div class="hud-box boss-hp"><strong>${B.name}</strong><div class="progress" role="progressbar" aria-label="Dragon health" aria-valuemin="0" aria-valuemax="${HITS}" id="hp-wrap"><span id="hp" style="width:100%"></span></div></div>
+        </div>
+        <div class="fighter f-hero" id="hero">${Art.knight(st.knight)}</div>
+        <div class="fighter boss" id="boss">${Art.dragon()}</div>
+      </div>
+      <div class="card" style="margin-top:1.5rem" id="qcard"></div>
+      <p class="visually-hidden" aria-live="assertive" id="announce"></p>
+    </section>`;
+    const $ = id => root.querySelector("#" + id);
+    const hero = $("hero"), boss = $("boss"), arena = $("arena");
+
+    function hud() {
+      $("hearts").innerHTML = Array.from({ length: MAX_HEARTS }, (_, i) => HEART(i >= hearts)).join("");
+      $("hearts").setAttribute("aria-label", `${hearts} of ${MAX_HEARTS} hearts left`);
+      $("hp").style.width = (hp / HITS * 100) + "%";
+      $("hp-wrap").setAttribute("aria-valuenow", hp);
+    }
+    function anim(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+    function popDamage(text, side) {
+      const d = document.createElement("div"); d.className = "dmg"; d.textContent = text;
+      d.style.left = side === "boss" ? "62%" : "14%"; d.style.top = "30%";
+      arena.appendChild(d); setTimeout(() => d.remove(), 1000);
+    }
+
+    function ask() {
+      locked = false;
+      const q = qs[qi % qs.length];
+      $("qcard").innerHTML = `<div class="taunt"><b>${B.name} roars:</b> “${esc(taunts[qi % taunts.length])}”</div>
+        <h3 id="q-title" tabindex="-1">Strike ${HITS - hp + 1} · ${esc(q.q)}</h3>
+        <div style="display:grid;gap:.55rem;margin-top:1rem" role="group" aria-labelledby="q-title">
+          ${q.options.map((o, j) => `<button type="button" class="choice" style="text-align:left;padding:.75rem 1rem" data-j="${j}"><strong>${j + 1}.</strong> ${esc(o)}</button>`).join("")}
+        </div>
+        <div class="feedback" id="fb" aria-live="polite"></div>
+        <div id="next-wrap" style="margin-top:1rem"></div>`;
+      root.querySelectorAll("#qcard .choice").forEach(b => b.addEventListener("click", () => answer(+b.dataset.j)));
+      $("q-title").focus({ preventScroll: true });
+    }
+
+    function answer(j) {
+      if (locked) return; locked = true;
+      const q = qs[qi % qs.length], right = j === q.answer;
+      root.querySelectorAll("#qcard .choice").forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add("correct"); else if (k === j) b.classList.add("wrong"); });
+      const fb = $("fb");
+      if (right) {
+        hp--; anim(hero, "attack", 600); setTimeout(() => { anim(boss, "hurt", 500); popDamage("HIT!", "boss"); sfx("hit"); hud(); }, 260);
+        fb.className = "feedback good"; fb.innerHTML = `<strong>Direct hit!</strong> ${esc(q.explain)}`;
+        $("announce").textContent = `Correct. You strike Glitchmaw. ${hp} strikes left.`;
+      } else {
+        hearts--; anim(boss, "breathe", 950); sfx("fire"); setTimeout(() => { anim(hero, "hurt", 500); popDamage("−❤", "hero"); sfx("hurt"); hud(); }, 380);
+        fb.className = "feedback bad"; fb.innerHTML = `<strong>Glitchmaw's fire hits you!</strong> ${esc(q.explain)}`;
+        $("announce").textContent = `Wrong. You lose a heart. ${hearts} hearts left.`;
+      }
+      qi++;
+      const over = hp <= 0 ? "win" : hearts <= 0 ? "lose" : null;
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-primary";
+      btn.textContent = over === "win" ? "Finish the dragon! ⚔" : over === "lose" ? "Retreat…" : "Next strike →";
+      $("next-wrap").appendChild(btn);
+      setTimeout(() => btn.focus({ preventScroll: true }), 50);
+      btn.addEventListener("click", () => over ? end(over) : ask());
+    }
+
+    function end(result) {
+      if (result === "win") {
+        boss.classList.add("defeated"); sfx("win"); UI.confetti();
+        const first = !practice && !Progress.get().boss.won;
+        setTimeout(() => {
+          $("qcard").innerHTML = `<div class="center">
+            <div style="width:130px;margin:0 auto" class="modal-knight">${Art.knight(st.knight)}</div>
+            <p class="eyebrow" style="justify-content:center">${practice ? "Practice victory" : "Victory"}</p>
+            <h2>Glitchmaw is defeated!</h2>
+            <p class="lead">${practice
+              ? "Great training! Clear all three lands to fight Glitchmaw for real and earn the Dragonslayer badge."
+              : first ? "The realm is safe from hallucinations, at least for today. You've earned the <strong>Dragonslayer</strong> badge and your knighthood certificate!"
+              : "Another glorious victory. The realm cheers your name!"}</p>
+            <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+              ${practice ? `<a class="btn btn-primary" href="learn.html">Back to the Quest Map</a>` : `<a class="btn btn-primary" href="dashboard.html#cert">Claim your certificate 📜</a><a class="btn btn-ghost" href="learn.html">Back to the Quest Map</a>`}
+              <button type="button" class="btn btn-ghost" id="again">Battle again</button>
+            </div></div>`;
+          $("again").addEventListener("click", () => intro(practice));
+          $("qcard").querySelector(".btn").focus();
+          if (!practice) Progress.defeatDragon();
+        }, 900);
+      } else {
+        $("qcard").innerHTML = `<div class="center">
+          <p class="eyebrow" style="justify-content:center">Retreat!</p>
+          <h2>Glitchmaw's lies overwhelmed you…</h2>
+          <p class="lead">Every great knight falls before they win. Review the lands where you struggled, then return stronger. You landed ${HITS - hp} of ${HITS} strikes.</p>
+          <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" id="again">Try again ⚔</button><a class="btn btn-ghost" href="learn.html">Back to the Quest Map</a>
+          </div></div>`;
+        $("again").addEventListener("click", () => intro(practice));
+        $("again").focus();
+      }
+    }
+
+    document.addEventListener("keydown", function keys(e) {
+      if (!document.body.contains(hero)) { document.removeEventListener("keydown", keys); return; }
+      if (locked || e.target.closest("input, textarea")) return;
+      const n = +e.key; if (n >= 1 && n <= 4) { const b = root.querySelector(`#qcard .choice[data-j="${n - 1}"]`); if (b) b.click(); }
+    });
+    hud(); ask();
+  }
+
+  if (Progress.allModulesDone()) intro(false); else gate();
+})();

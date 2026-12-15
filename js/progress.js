@@ -10,53 +10,54 @@
 
   /* ---- Module metadata (lesson counts drive progress math) ---- */
   const MODULES = {
-    foundations: { title: "AI Foundations", short: "Foundations", lessons: 4, color: "var(--mod-foundations)" },
-    tools:       { title: "AI Tools & Techniques", short: "Tools", lessons: 4, color: "var(--mod-tools)" },
-    ethics:      { title: "Ethical AI Use", short: "Ethics", lessons: 4, color: "var(--mod-ethics)" },
+    foundations: { title: "AI Foundations", short: "Foundations", region: "Neuralwood Forest", lessons: 4, color: "var(--mod-foundations)" },
+    tools:       { title: "AI Tools & Techniques", short: "Tools", region: "Promptforge Village", lessons: 4, color: "var(--mod-tools)" },
+    ethics:      { title: "Ethical AI Use", short: "Ethics", region: "Integrity Peaks", lessons: 4, color: "var(--mod-ethics)" },
   };
 
-  const XP = { lesson: 50, activity: 40, quizCorrect: 20, quizPerfect: 50, module: 100, badge: 25, term: 5 };
+  const XP = { lesson: 50, activity: 40, quizCorrect: 20, quizPerfect: 50, module: 100, badge: 25, term: 5, boss: 200 };
   const PASS_RATIO = 0.6;
 
-  /* ---- Levels ---- */
+  /* ---- Levels: knightly ranks ---- */
   const LEVELS = [
-    { min: 0,    name: "Curious Beginner" },
-    { min: 100,  name: "Data Scout" },
-    { min: 250,  name: "Pattern Finder" },
-    { min: 450,  name: "Model Builder" },
-    { min: 700,  name: "Prompt Crafter" },
-    { min: 1000, name: "Critical Thinker" },
-    { min: 1350, name: "Ethics Champion" },
-    { min: 1800, name: "AI Navigator" },
+    { min: 0,    name: "Wanderer" },
+    { min: 100,  name: "Page" },
+    { min: 250,  name: "Squire" },
+    { min: 450,  name: "Shieldbearer" },
+    { min: 700,  name: "Knight" },
+    { min: 1000, name: "Knight Captain" },
+    { min: 1350, name: "Paladin" },
+    { min: 1800, name: "Legend of the Realm" },
   ];
 
   /* ---- Badges ---- */
   const BADGES = [
-    { id: "first-steps",   name: "First Steps",     desc: "Complete your first lesson.",                 icon: "spark",  hue: 260 },
-    { id: "neuron-tuner",  name: "Neuron Tuner",    desc: "Beat the neuron challenge.",                  icon: "neuron", hue: 250 },
-    { id: "foundations",   name: "Foundation Builder", desc: "Finish the AI Foundations module.",       icon: "cube",   hue: 248 },
-    { id: "prompt-pro",    name: "Prompt Pro",      desc: "Score 85+ in the Prompt Builder.",            icon: "wand",   hue: 190 },
-    { id: "fact-checker",  name: "Fact Checker",    desc: "Catch every hallucination.",                  icon: "lens",   hue: 175 },
-    { id: "toolsmith",     name: "Toolsmith",       desc: "Finish the AI Tools & Techniques module.",    icon: "tool",   hue: 188 },
-    { id: "integrity",     name: "Integrity Ace",   desc: "Make the right call in every dilemma.",       icon: "scale",  hue: 330 },
-    { id: "guardian",      name: "Ethics Guardian", desc: "Finish the Ethical AI Use module.",           icon: "shield", hue: 325 },
-    { id: "quiz-whiz",     name: "Quiz Whiz",       desc: "Ace any module quiz with a perfect score.",   icon: "star",   hue: 45 },
-    { id: "perfectionist", name: "Perfectionist",   desc: "Perfect scores on all three quizzes.",        icon: "crown",  hue: 40 },
-    { id: "word-nerd",     name: "Word Nerd",       desc: "Learn 10 terms in the glossary.",             icon: "book",   hue: 150 },
-    { id: "streak-3",      name: "On a Roll",       desc: "Learn on 3 days in a row.",                   icon: "flame",  hue: 20 },
-    { id: "graduate",      name: "AI Graduate",     desc: "Complete all three modules.",                 icon: "cap",    hue: 280 },
+    { id: "first-steps",   name: "The Journey Begins", desc: "Complete your first lesson.",                       icon: "spark",  hue: 40 },
+    { id: "neuron-tuner",  name: "Neuron Tamer",       desc: "Beat the neuron challenge in Neuralwood Forest.",  icon: "neuron", hue: 130 },
+    { id: "foundations",   name: "Warden of the Woods", desc: "Clear Neuralwood Forest (AI Foundations).",       icon: "shield", hue: 125 },
+    { id: "prompt-pro",    name: "Prompt Smith",       desc: "Forge a prompt scoring 85+ in the Prompt Builder.", icon: "wand",   hue: 25 },
+    { id: "fact-checker",  name: "Truth Seeker",       desc: "Catch every hallucination.",                        icon: "lens",   hue: 200 },
+    { id: "toolsmith",     name: "Forge Champion",     desc: "Clear Promptforge Village (AI Tools & Techniques).", icon: "tool", hue: 20 },
+    { id: "integrity",     name: "Honor Bound",        desc: "Make the right call in every integrity dilemma.",   icon: "scale",  hue: 270 },
+    { id: "guardian",      name: "Guardian of the Peaks", desc: "Clear Integrity Peaks (Ethical AI Use).",        icon: "crown",  hue: 265 },
+    { id: "quiz-whiz",     name: "Sharp Mind",         desc: "Pass any trial with a perfect score.",              icon: "star",   hue: 48 },
+    { id: "perfectionist", name: "Flawless Knight",    desc: "Perfect scores on all three trials.",               icon: "crown",  hue: 210 },
+    { id: "word-nerd",     name: "Keeper of Spells",   desc: "Learn 10 words in the Spellbook (glossary).",       icon: "book",   hue: 175 },
+    { id: "streak-3",      name: "Campfire Streak",    desc: "Train on 3 days in a row.",                         icon: "flame",  hue: 15 },
+    { id: "graduate",      name: "Dragonslayer",       desc: "Defeat Glitchmaw, the Hallucination Dragon.",       icon: "dragon", hue: 355 },
   ];
 
   /* ---- Storage (always guarded: private mode / blocked storage) ---- */
   function blank() {
-    return { v: 1, xp: 0, name: "", lessons: {}, activities: {}, quizzes: {}, modules: {}, badges: {}, terms: {}, days: [], log: [], created: Date.now() };
+    return { v: 1, xp: 0, name: "", knight: { armor: "steel", cape: "#c23b3b", shield: "#2f5fd0", crest: "star" }, boss: { won: 0, attempts: 0 }, lessons: {}, activities: {}, quizzes: {}, modules: {}, badges: {}, terms: {}, days: [], log: [], created: Date.now() };
   }
   let memoryFallback = null;
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return memoryFallback || blank();
-      return Object.assign(blank(), JSON.parse(raw));
+      const b = blank(), o = JSON.parse(raw);
+      return Object.assign(b, o, { knight: Object.assign(b.knight, o.knight), boss: Object.assign(b.boss, o.boss) });
     } catch (e) { return memoryFallback || blank(); }
   }
   function save(s) {
@@ -131,6 +132,7 @@
   function overall() {
     let done = 0, steps = 0;
     Object.keys(MODULES).forEach(m => { const p = moduleProgress(m); done += p.done; steps += p.steps; });
+    steps += 1; if (state.boss && state.boss.won) done += 1; // the dragon is the final step
     return { done, steps, pct: Math.round((done / steps) * 100) };
   }
 
@@ -165,7 +167,7 @@
     if (Object.keys(MODULES).every(m => state.quizzes[m] && state.quizzes[m].best === state.quizzes[m].total)) award("perfectionist");
     if (Object.keys(state.terms).length >= 10) award("word-nerd");
     if (streak() >= 3) award("streak-3");
-    if (Object.keys(MODULES).every(m => state.modules[m])) award("graduate");
+    if (state.boss && state.boss.won) award("graduate");
   }
 
   function commit() {
@@ -213,6 +215,15 @@
     }
     commit();
   }
+  const allModulesDone = () => Object.keys(MODULES).every(m => moduleProgress(m).complete);
+  function defeatDragon() {
+    state.boss = Object.assign({ won: 0, attempts: 0 }, state.boss);
+    state.boss.attempts++;
+    if (!state.boss.won) { state.boss.won = Date.now(); addXP(XP.boss, "Defeated Glitchmaw the dragon!"); }
+    commit();
+  }
+  function bossAttempt() { state.boss = Object.assign({ won: 0, attempts: 0 }, state.boss); state.boss.attempts++; save(state); }
+  function setKnight(k) { state.knight = Object.assign({}, state.knight, k); save(state); document.dispatchEvent(new CustomEvent("knight:change")); }
   function setName(name) { state.name = String(name || "").slice(0, 60); save(state); }
   function reset() { state = blank(); memoryFallback = null; try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} commit(); }
   function exportCode() { try { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))); } catch (e) { return ""; } }
@@ -232,6 +243,7 @@
     isLessonDone: (mod, i) => !!state.lessons[mod + ":" + i],
     isActivityDone: id => !!state.activities[id],
     isTermLearned: id => !!state.terms[id],
-    completeLesson, completeActivity, recordQuiz, learnTerm, setName, reset, exportCode, importCode,
+    completeLesson, completeActivity, recordQuiz, learnTerm, setName, setKnight, reset, exportCode, importCode,
+    allModulesDone, defeatDragon, bossAttempt,
   };
 })();
