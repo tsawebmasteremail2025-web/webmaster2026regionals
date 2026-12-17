@@ -646,7 +646,7 @@
       mid = mountain(980, H * .64, 360, 210, "var(--far)") + mountain(1420, H * .66, 300, 170, "var(--far)") +
         crag(1275, H * .6 - 14, 270, H * .16) +
         `<g transform="translate(1180 ${H * .6 - 175}) scale(.95)">${castle()}</g>` +
-        `<g class="scene-dragon-fly"><g transform="translate(1250 ${H * .12}) scale(.42)">${strip(dragon())}</g></g>`;
+        `<g class="scene-dragon-fly"><g transform="translate(1250 ${H * .22}) scale(.42)">${strip(dragon())}</g></g>`;
       fg = road(`M300 ${H}L420 ${H * .92}L560 ${H * .87}L760 ${H * .83}L960 ${H * .8}L1160 ${H * .76}`) +
         pine(40, H * .78, 1.7) + tree(140, H * .8, 1.7) + tree(250, H * .86, 1.25) + pine(1530, H * .84, 1.9) + pine(1440, H * .9, 1.4) + tree(1350, H * .94, 1.3) +
         house(820, H * .76, 1.1) + house(915, H * .745, .9, "var(--roof-2)") +
@@ -666,7 +666,7 @@
       fg = pine(80, H * .94, 1.6) + knightAt(260, .8);
     }
     const clouds = cloud(260, H * .2, 1.2) + cloud(700, H * .12, .9) + cloud(1100, H * .26, 1);
-    return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" ${SVG_ATTR} aria-hidden="true" focusable="false" style="--sink:${Math.round(H * .72)}px;--drift:${Math.round(W * .1)}px">
+    return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${kind === "hero" ? "xMaxYMax" : "xMidYMax"} slice" ${SVG_ATTR} aria-hidden="true" focusable="false" style="--sink:${Math.round(H * .72)}px;--drift:${Math.round(W * .1)}px">
       ${sky(W, H)}<g class="clouds">${clouds}</g>${hills(W, H, 3)}${mid}${hills(W, H, 2)}${hills(W, H, 1)}${fg}${fireflies(W, H)}</svg>`;
   }
 

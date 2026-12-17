@@ -16,7 +16,7 @@
   };
 
   const XP = { lesson: 50, activity: 40, quizCorrect: 20, quizPerfect: 50, module: 100, badge: 25, term: 5, boss: 200 };
-  const PASS_RATIO = 0.6;
+  const PASS_RATIO = 0.8;          // 4 of 5: enough strikes to defeat a trial's mini-boss
 
   /* ---- Levels: knightly ranks ---- */
   const LEVELS = [

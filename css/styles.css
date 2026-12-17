@@ -942,3 +942,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent, var(--brand)); }
   .hud-box strong { font-size: .8rem; }
   .streak { font-size: .72rem; }
 }
+.fighter.boss.mini.stunned { filter: grayscale(.6) brightness(.85); }
+.fighter.boss.mini.stunned .m-body { animation: m-stunned 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes m-stunned { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }

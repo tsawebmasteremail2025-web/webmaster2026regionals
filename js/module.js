@@ -128,7 +128,7 @@
           <h2 id="lesson-title" tabindex="-1">${esc(T.name)}</h2>
           <p>${esc(T.intro)}</p>
           <ul class="trial-rules">
-            <li>⚔ Each right answer strikes the ${esc(Bo.name)}. Get ${need} of ${total} right to win the trial.</li>
+            <li>⚔ Each right answer strikes the ${esc(Bo.name)}. ${need} strikes defeat it, so get at least ${need} of the ${total} questions right to win the trial.</li>
             <li>🛡 No hearts in trials. A wrong answer just shows you the explanation.</li>
             <li><span class="potion-inline">${Art.potion()}</span> Get ${Progress.POTION_STREAK} right in a row to earn a <strong>healing elixir</strong> for the Glitchmaw battles${Progress.trialPotionUsed(modKey) ? " (you already earned this trial's elixir)" : ""}.</li>
           </ul>
@@ -149,7 +149,7 @@
         <div class="scene-wrap">${Art.scene(modKey, { knight: st.knight, h: 460 })}</div>
         <div class="hud">
           <div class="hud-box"><strong>${esc(st.name || "Sir Knight")}</strong><span class="streak" id="streak" aria-live="off"></span></div>
-          <div class="hud-box boss-hp"><strong>${esc(Bo.name)}</strong><div class="progress" role="progressbar" aria-label="${esc(Bo.name)} health" aria-valuemin="0" aria-valuemax="${total}" id="hp-wrap"><span id="hp" style="width:100%"></span></div></div>
+          <div class="hud-box boss-hp"><strong>${esc(Bo.name)}</strong><div class="progress" role="progressbar" aria-label="${esc(Bo.name)} health" aria-valuemin="0" aria-valuemax="${need}" id="hp-wrap"><span id="hp" style="width:100%"></span></div></div>
         </div>
         <div class="fighter f-hero" id="hero">${Art.knight(st.knight)}</div>
         <div class="fighter boss mini m-${modKey}" id="boss">${Art.minion(modKey)}</div>
@@ -160,8 +160,10 @@
     const anim = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
     const pop = (text, side, bad) => { const d = document.createElement("div"); d.className = "dmg" + (bad ? " miss" : ""); d.textContent = text; d.style.left = side === "boss" ? "64%" : "14%"; d.style.top = "30%"; arena.appendChild(d); setTimeout(() => d.remove(), 1000); };
     function hud() {
-      $("hp").style.width = ((total - correct) / total * 100) + "%";
-      $("hp-wrap").setAttribute("aria-valuenow", total - correct);
+      const hp = Math.max(0, need - correct);              // the mini-boss falls after ${need} hits
+      $("hp").style.width = (hp / need * 100) + "%";
+      $("hp-wrap").setAttribute("aria-valuenow", hp);
+      boss.classList.toggle("stunned", hp === 0 && qi < total);
       $("streak").innerHTML = `🔥 Streak ${streak} / ${Progress.POTION_STREAK} · <span class="potion-inline">${Art.potion()}</span> ${Progress.potions()}`;
     }
     function ask() {
@@ -184,7 +186,8 @@
       if (right) {
         correct++; streak++; best = Math.max(best, streak);
         anim(hero, "attack", 600); setTimeout(() => { anim(boss, "hurt", 500); pop("HIT!", "boss"); UI.Sound.play("hit"); hud(); }, 260);
-        fb.className = "feedback good"; fb.innerHTML = `<strong>Direct hit!</strong> ${esc(q.explain)}`;
+        const downNow = correct === need && qi + 1 < total, finisher = correct > need;
+        fb.className = "feedback good"; fb.innerHTML = `<strong>${finisher ? "Finishing blow!" : "Direct hit!"}</strong> ${esc(q.explain)}${downNow ? ` <strong>The ${esc(Bo.name)} is down! Answer the last question to finish the trial.</strong>` : ""}`;
         $("announce").textContent = `Correct. You strike the ${Bo.name}. Streak ${streak}.`;
       } else {
         streak = 0;
@@ -215,7 +218,7 @@
           : potion === "full" ? `<p class="potion-note"><span class="potion-inline">${Art.potion()}</span> ${Progress.POTION_STREAK} in a row! Your satchel is full (${Progress.POTION_MAX} elixirs), so use one in battle first.</p>` : ""}
         <p class="muted">${p.complete ? (nextMod ? `${esc(mod.region)} is cleared! The road to ${esc(window.MODULE_DATA[nextMod].region)} is open.` : Progress.allModulesDone() ? "All three lands are cleared. The gates of Glitchmaw's Keep are open!" : `${esc(mod.region)} is cleared! Finish the other lands to unseal Glitchmaw's Keep.`) : pass ? "Finish any remaining lessons to clear this land." : `You need ${need} correct to pass. Review the explanations, then try again.`}</p>
         <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
-          <button type="button" class="btn btn-ghost" id="retake">↺ Retake the trial</button>
+          <button type="button" class="${pass ? "btn btn-ghost" : "btn btn-primary"}" id="retake">${pass ? "↺ Retake the trial" : "↺ Try again"}</button>
           ${p.complete && nextMod ? `<a class="btn btn-primary" href="module.html?m=${nextMod}">Travel to ${esc(window.MODULE_DATA[nextMod].region)} →</a>` : ""}
           ${p.complete && !nextMod ? `<a class="btn btn-primary" href="${Progress.allModulesDone() ? "dragon.html" : "learn.html"}">${Progress.allModulesDone() ? "Face the dragon →" : "Back to the map →"}</a>` : ""}
           ${!p.complete && pass ? `<a class="btn btn-primary" href="learn.html">Back to the map →</a>` : ""}

@@ -156,11 +156,10 @@
             <li><a href="learn.html#educators">For Educators</a></li></ul></div>
           <div><h4>Project</h4><ul>
             <li><a href="about.html">About</a></li>
-            <li><a href="references.html">References &amp; Copyright</a></li>
-            <li><a href="work-log.html">Work Log</a></li></ul></div>
+            <li><a href="references.html">References</a></li></ul></div>
         </div>
         <div class="footer-bottom">
-          <span>&copy; ${new Date().getFullYear()} Knights of the Algorithm · Created for the TSA High School Webmaster event.</span>
+          <span>Knights of the Algorithm · Created for the TSA High School Webmaster event.</span>
           <span>Progress is saved only in your browser. No account, no tracking.</span>
         </div>
       </div>`;

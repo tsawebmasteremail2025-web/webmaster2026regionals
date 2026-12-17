@@ -18,7 +18,7 @@ It is told as a quest. The student plays a knight who travels through three land
 | Final challenge | `dragon.html`: unlocks when all three lands are cleared. 10 hits beat the dragon, 3 hearts to lose. Winning gives +200 XP, the Dragonslayer badge and the certificate. Includes a no-reward practice battle. |
 
 ## Pages
-`index.html` · `learn.html` (Quest Map) · `module.html` · `dragon.html` · `dashboard.html` · `glossary.html` · `about.html` · `references.html` · `work-log.html`
+`index.html` · `learn.html` (Quest Map) · `module.html` · `dragon.html` · `dashboard.html` · `glossary.html` · `about.html` · `references.html`
 
 ## Tech
 Hand-written HTML5, CSS3 and vanilla JavaScript. No frameworks, libraries or templates. Progress is stored in `localStorage`. No accounts, cookies or tracking.
