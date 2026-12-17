@@ -4,9 +4,45 @@
    Light theme = DAY in the realm, dark theme = NIGHT in the realm.
    ========================================================================== */
 
+/* ---------- Digits: the pixel heading font draws 2 and 5 like Z and S, so
+   numbers inside headings use a clear rounded face instead (OFL, subset). ---------- */
+@font-face { font-family: "Kota Digits"; src: url("../assets/fonts/nunito-digits.woff2") format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+25, U+2B-39; }
+
+/* ---------- Scene colors are registered so day ⇄ night can fade like a real dusk ---------- */
+@property --sky-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --sky-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cloud { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --far { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --mountain { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --snow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hill-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hill-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hill-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --leaf { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --leaf-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --pine { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --trunk { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stone { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stone-dark { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --roof { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --roof-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --wall { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --window { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --path { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --smoke { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --dragon { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --dragon-belly { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --dragon-wing { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --dragon-wing-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --dragon-horn { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --map-land { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --map-land-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --map-water { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --sun-core { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
 /* ---------- Tokens: DAY ---------- */
 :root, :root[data-theme="light"] {
-  --font-display: "Pixelify Sans", "Trebuchet MS", sans-serif;
+  --font-display: "Kota Digits", "Pixelify Sans", "Trebuchet MS", sans-serif;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
@@ -44,6 +80,7 @@
   --wall: #f6e7c8; --window: #a9dcff; --path: #ead39c; --smoke: rgba(120,120,130,.35);
   --dragon: #c8323a; --dragon-belly: #f2b45a; --dragon-wing: #e2564d; --dragon-wing-2: #8e1e2a; --dragon-horn: #f6e7c8;
   --ink-line: #2b1d12;
+  --sun-core: #ffd34d;
   --map-land: #cfe5a4; --map-land-2: #b9d88a; --map-water: #8fcff0;
 
   --radius-sm: 4px;
@@ -92,6 +129,7 @@
   --wall: #6e6070; --window: #ffd56b; --path: #5d5a63; --smoke: rgba(200,200,230,.18);
   --dragon: #b02a35; --dragon-belly: #d99a4a; --dragon-wing: #c9443f; --dragon-wing-2: #6a1624; --dragon-horn: #e9dcc0;
   --ink-line: #0b0b18;
+  --sun-core: #ff5a2e;
   --map-land: #1f3b48; --map-land-2: #1a3240; --map-water: #1c3f73;
 
   --shadow: 0 12px 30px -12px rgba(0,0,0,.7);
@@ -263,9 +301,20 @@ input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Scenes (illustrated banners) ---------- */
 .scene { width: 100%; height: 100%; display: block; }
-.stars, .moon, .fireflies { display: none; }
-:root[data-theme="dark"] .stars, :root[data-theme="dark"] .moon, :root[data-theme="dark"] .fireflies { display: inline; }
-:root[data-theme="dark"] .sun { display: none; }
+/* Day ⇄ night: the sun sets along an arc (X and Y ease differently), the moon
+   rises, stars and fireflies fade in, and every scene color blends through dusk. */
+:root { transition: --sky-1 1.8s ease, --sky-2 1.8s ease, --cloud 1.8s ease, --far 1.8s ease, --mountain 1.8s ease, --snow 1.8s ease, --hill-3 1.8s ease, --hill-2 1.8s ease, --hill-1 1.8s ease, --leaf 1.8s ease, --leaf-2 1.8s ease, --pine 1.8s ease, --trunk 1.8s ease, --stone 1.8s ease, --stone-dark 1.8s ease, --roof 1.8s ease, --roof-2 1.8s ease, --wall 1.8s ease, --window 1.8s ease, --path 1.8s ease, --smoke 1.8s ease, --dragon 1.8s ease, --dragon-belly 1.8s ease, --dragon-wing 1.8s ease, --dragon-wing-2 1.8s ease, --dragon-horn 1.8s ease, --map-land 1.8s ease, --map-land-2 1.8s ease, --map-water 1.8s ease, --sun-core 1.8s ease; }
+.sun-arc, .moon-arc { transition: transform 1.8s cubic-bezier(.2,.6,.4,1); }
+.sun, .moon { transition: transform 1.8s cubic-bezier(.55,0,.75,.6), opacity .6s ease; }
+:root[data-theme="dark"] .sun-arc { transform: translateX(var(--drift)); }
+:root[data-theme="dark"] .sun { transform: translateY(var(--sink)); }
+:root:not([data-theme="dark"]) .moon-arc { transform: translateX(calc(var(--drift) * -1)); }
+:root:not([data-theme="dark"]) .moon { transform: translateY(var(--sink)); }
+.stars, .fireflies { opacity: 0; transition: opacity 1.4s ease; }
+:root[data-theme="dark"] .stars, :root[data-theme="dark"] .fireflies { opacity: 1; transition-delay: .5s; }
+.sky-glow { opacity: 0; pointer-events: none; }
+html.twilight .sky-glow { animation: dusk-glow 1.9s ease-in-out; }
+@keyframes dusk-glow { 0% { opacity: 0; } 45% { opacity: .55; } 100% { opacity: 0; } }
 .stars > * { animation: twinkle 3s steps(3) infinite; }
 .fireflies rect { fill: #fff59a; filter: drop-shadow(0 0 4px #fff59a); animation: firefly 5s steps(10) infinite; }
 .cloud { animation: drift 40s linear infinite alternate; }
@@ -568,7 +617,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent, var(--brand)); }
 }
 .arena .scene-wrap { position: absolute; inset: 0; }
 .arena .scene-knight, .arena .scene-dragon-fly { display: none; }
-.arena .castle { opacity: .55; }
+.arena .castle, .arena .crag { opacity: .55; }
 .fighter { position: absolute; bottom: 6%; transition: transform .25s ease; }
 .fighter.f-hero { left: 8%; width: clamp(110px, 16vw, 170px); }
 .fighter.boss { right: 6%; width: clamp(220px, 36vw, 400px); }
@@ -755,3 +804,62 @@ input[type="range"] { width: 100%; accent-color: var(--accent, var(--brand)); }
   body { background: #fff !important; color: #000; }
   .certificate { box-shadow: none; }
 }
+
+/* ==========================================================================
+   Rewards, secrets & challenges
+   ========================================================================== */
+/* Popups */
+.modal-body { margin: .3rem 0 1rem; }
+.modal-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.unlock-box { text-align: left; background: var(--bg-elev-2); border: 2px dashed var(--gold-2); border-radius: var(--radius-sm); padding: .8rem 1rem; margin-top: .8rem; font-size: .95rem; }
+.unlock-box ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.modal.champion { max-width: 480px; box-shadow: 0 7px 0 var(--gold-edge), 0 0 90px -5px var(--gold); }
+.modal.lore { max-width: 520px; background: #f6ead0; color: #3a2a18; border-color: #a77b3a; box-shadow: 0 7px 0 #7a5320, 0 0 50px -10px #f0bd45; }
+.modal.lore .modal-knight { width: 72px; }
+.modal.lore .big-level { color: #8a5a00; }
+.modal.lore h2 { color: #3a2a18; }
+.lore-text { text-align: left; line-height: 1.7; font-size: 1.02rem; }
+.lore-earned { font-weight: 800; color: #6b4a10; }
+
+/* Armory */
+.swatch { position: relative; }
+.swatch.locked { filter: saturate(.55) brightness(.8); opacity: .8; cursor: help; }
+.swatch .lock { position: absolute; right: -6px; bottom: -6px; font-size: .7rem; line-height: 1; background: var(--bg-elev); border: 2px solid var(--surface-line); border-radius: 4px; padding: 1px 2px; filter: none; }
+.swatch svg { color: inherit; }
+.forge-hint { font-size: .9rem; color: var(--text-muted); margin: .2rem 0 0; max-width: 52ch; }
+.badge-tag { font-size: .66rem; padding: .05rem .45rem; margin: .1rem auto .3rem; }
+.badge-tag.legend { background: color-mix(in srgb, var(--gold) 30%, var(--bg-elev)); color: var(--brand-2); }
+
+/* Map secrets */
+.secret { cursor: pointer; outline: none; }
+.secret .sparkle { animation: sparkle 1.6s steps(4) infinite; transform-box: fill-box; transform-origin: center; }
+.secret:hover circle, .secret:focus-visible circle { fill: rgba(255,247,194,.22); stroke: var(--gold); stroke-width: 3; stroke-dasharray: 6 5; }
+.map-dragon:focus-visible rect { stroke: var(--gold); stroke-width: 3; }
+.secret-count { text-align: center; color: var(--text-muted); font-size: .95rem; margin: .4rem 0 0; }
+@keyframes sparkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* Spellbook */
+.term.learned { border-color: color-mix(in srgb, var(--ok) 60%, var(--surface-line)); }
+.term.just-learned { animation: pop .45s cubic-bezier(.2,.9,.3,1.3); }
+.spell-done { color: var(--ok) !important; font-weight: 800; margin: 0; }
+.spell-q { font-size: 1rem !important; color: var(--text) !important; }
+.spell-opts { display: grid; gap: .45rem; margin-bottom: .7rem; }
+.spell-opt { text-align: left; font-size: .88rem; padding: .6rem .75rem; line-height: 1.4; }
+.spell-try:disabled { opacity: .65; cursor: not-allowed; }
+
+/* Battle: hard mode */
+.q-timer { height: 10px; background: var(--bg-elev-2); border: 2px solid var(--surface-line); border-radius: 2px; overflow: hidden; margin: .2rem 0 .8rem; }
+.q-timer span { display: block; height: 100%; width: 100%; background: var(--gold); transition: width .1s linear; }
+.q-timer span.low { background: var(--bad); }
+.unbound, .arena.unbound {   /* Glitchmaw Unbound: a darker palette swap of the same sprite */
+  --dragon: #4b2a7a; --dragon-belly: #8de0c8; --dragon-wing: #6b3fb0; --dragon-wing-2: #2a1650; --dragon-horn: #e6f7a0;
+}
+.arena.unbound { box-shadow: 0 0 0 3px #6b3fb0, 0 0 40px -8px #6b3fb0; }
+.unbound-card.locked .dragon-art { filter: grayscale(1) brightness(.6); }
+.unbound-card .dragon-art.unbound .dragon-svg { animation: hover-y 3s ease-in-out infinite; }
+
+/* Phone fixes: grid children may shrink, long links wrap */
+.module-layout > *, .refs > *, .dash-top > *, .stat-grid > *, .forge-grid > *, .grid > * { min-width: 0; }
+.stat { overflow-wrap: anywhere; }
+@media (max-width: 420px) { .stat { padding: .9rem; } }
+.refs li, .refs a { overflow-wrap: anywhere; }

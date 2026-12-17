@@ -45,24 +45,75 @@
   TERMS.sort((a, b) => a[0].localeCompare(b[0]));
 
   function learnedCount() { return TERMS.filter(t => Progress.isTermLearned(slug(t[0]))).length; }
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const COOLDOWN = 20000;                 // after a wrong answer, study the word for a moment first
+  const cooling = {}, quizzing = {};
+  const LABEL = { foundations: "Foundations", tools: "Tools", ethics: "Ethics" };
+
+  // Three meanings: the right one plus two others, from the same land when possible.
+  function makeQuiz(t) {
+    const others = shuffle(TERMS.filter(o => o !== t && o[1] === t[1])).concat(shuffle(TERMS.filter(o => o[1] !== t[1])));
+    return shuffle([{ text: t[2], ok: true }, { text: others[0][2], ok: false }, { text: others[1][2], ok: false }]);
+  }
+  function cardHTML(t) {
+    const id = slug(t[0]), on = Progress.isTermLearned(id), q = quizzing[id];
+    const head = `<h3><span>${esc(t[0])}</span><span class="pill accent">${LABEL[t[1]]}</span></h3>`;
+    if (q) {
+      return `${head}<p class="spell-q" id="q-${id}">Which meaning matches <strong>${esc(t[0])}</strong>?</p>
+        <div class="spell-opts" role="group" aria-labelledby="q-${id}">${q.map((o, i) => `<button type="button" class="choice spell-opt" data-id="${id}" data-o="${i}">${esc(o.text)}</button>`).join("")}</div>
+        <button type="button" class="btn btn-ghost btn-sm spell-cancel" data-id="${id}">Not yet, let me study</button>`;
+    }
+    const wait = cooling[id] ? Math.ceil((cooling[id] - Date.now()) / 1000) : 0;
+    return `${head}<p>${esc(t[2])}</p>${t[3] ? `<p class="example">${esc(t[3])}</p>` : ""}
+      ${on ? `<p class="spell-done">✓ Spell mastered</p>`
+        : wait > 0 ? `<button type="button" class="choice spell-try" data-id="${id}" disabled>Study it, then try again in ${wait}s</button>`
+        : `<button type="button" class="choice spell-try" data-id="${id}">✦ Prove it · +${Progress.XP.term} XP</button>`}`;
+  }
+  function paintCard(id, focusSel) {
+    const card = document.getElementById(id), t = TERMS.find(x => slug(x[0]) === id);
+    if (!card || !t) return;
+    card.classList.toggle("learned", Progress.isTermLearned(id));
+    card.innerHTML = cardHTML(t); bind(card);
+    const f = focusSel && card.querySelector(focusSel); if (f) f.focus();
+  }
+  function bind(scope) {
+    scope.querySelectorAll(".spell-try").forEach(b => b.addEventListener("click", () => {
+      const t = TERMS.find(x => slug(x[0]) === b.dataset.id);
+      quizzing[b.dataset.id] = makeQuiz(t); paintCard(b.dataset.id, ".spell-opt");
+    }));
+    scope.querySelectorAll(".spell-cancel").forEach(b => b.addEventListener("click", () => { delete quizzing[b.dataset.id]; paintCard(b.dataset.id, ".spell-try"); }));
+    scope.querySelectorAll(".spell-opt").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.id, q = quizzing[id], pick = q[+b.dataset.o];
+      const card = document.getElementById(id);
+      card.querySelectorAll(".spell-opt").forEach((x, i) => { x.disabled = true; if (q[i].ok) x.classList.add("correct"); else if (x === b) x.classList.add("wrong"); });
+      const fb = document.createElement("p"); fb.className = "feedback " + (pick.ok ? "good" : "bad"); fb.setAttribute("role", "status");
+      fb.textContent = pick.ok ? "Correct! The spell is yours." : "Not quite. The right meaning is highlighted. Study it, then try again.";
+      card.querySelector(".spell-cancel").replaceWith(fb);
+      setTimeout(() => {
+        delete quizzing[id];
+        if (pick.ok) { Progress.learnTerm(id, true); UI.Sound.play("coin"); }
+        else { cooling[id] = Date.now() + COOLDOWN; UI.Sound.play("hurt"); }
+        paintCard(id, pick.ok ? null : ".spell-try"); updateCount();
+        if (pick.ok) { const c = document.getElementById(id); c.classList.add("just-learned"); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); }
+      }, pick.ok ? 900 : 2200);
+    }));
+  }
+  let shownCount = 0;
+  function updateCount() { count.textContent = `${shownCount} term${shownCount === 1 ? "" : "s"} shown · ${learnedCount()} of ${TERMS.length} spells mastered`; }
   function draw() {
     const q = search.value.trim().toLowerCase();
     const shown = TERMS.filter(t => (cat === "all" || t[1] === cat) && (!q || (t[0] + " " + t[2]).toLowerCase().includes(q)));
-    list.innerHTML = shown.length ? shown.map(t => {
-      const id = slug(t[0]), on = Progress.isTermLearned(id);
-      const label = { foundations: "Foundations", tools: "Tools", ethics: "Ethics" }[t[1]];
-      return `<article class="card term" data-cat="${t[1]}" id="${id}">
-        <h3><span>${esc(t[0])}</span><span class="pill accent">${label}</span></h3>
-        <p>${esc(t[2])}</p>${t[3] ? `<p class="example">${esc(t[3])}</p>` : ""}
-        <button type="button" class="choice${on ? " correct" : ""}" data-id="${id}" aria-pressed="${on}">${on ? "✓ Learned" : "Mark as learned · +5 XP"}</button></article>`;
-    }).join("") : `<p class="muted">No terms match "${esc(q)}".</p>`;
-    count.textContent = `${shown.length} term${shown.length === 1 ? "" : "s"} shown · ${learnedCount()} of ${TERMS.length} learned`;
-    list.querySelectorAll("button[data-id]").forEach(b => b.addEventListener("click", () => {
-      Progress.learnTerm(b.dataset.id, b.getAttribute("aria-pressed") !== "true");
-      draw();
-      const nb = list.querySelector(`button[data-id="${b.dataset.id}"]`); if (nb) nb.focus();
-    }));
+    shownCount = shown.length;
+    list.innerHTML = shown.length ? shown.map(t => { const id = slug(t[0]); return `<article class="card term${Progress.isTermLearned(id) ? " learned" : ""}" data-cat="${t[1]}" id="${id}">${cardHTML(t)}</article>`; }).join("")
+      : `<p class="muted">No terms match "${esc(q)}".</p>`;
+    bind(list); updateCount();
   }
+  // tick down "try again" timers
+  setInterval(() => Object.keys(cooling).forEach(id => {
+    if (quizzing[id]) return;
+    if (cooling[id] <= Date.now()) { delete cooling[id]; paintCard(id); }
+    else { const b = document.querySelector(`#${id} .spell-try`); if (b) b.textContent = `Study it, then try again in ${Math.ceil((cooling[id] - Date.now()) / 1000)}s`; }
+  }), 1000);
   document.querySelectorAll(".filter-row .choice").forEach(b => b.addEventListener("click", () => {
     cat = b.dataset.cat;
     document.querySelectorAll(".filter-row .choice").forEach(x => x.setAttribute("aria-pressed", String(x === b)));

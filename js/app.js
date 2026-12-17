@@ -33,8 +33,14 @@
   /* ---------- Day / night ---------- */
   // With no saved choice, the realm follows the real clock: day 7am–7pm.
   const clockTheme = () => { const h = new Date().getHours(); return h >= 7 && h < 19 ? "light" : "dark"; };
-  function applyTheme(t) {
-    document.documentElement.setAttribute("data-theme", t);
+  let twilightTimer = 0;
+  function applyTheme(t, animate) {
+    const html = document.documentElement;
+    if (animate) {                       // a warm dusk glow sweeps the sky while the sun sets or rises
+      html.classList.remove("twilight"); void html.offsetWidth; html.classList.add("twilight");
+      clearTimeout(twilightTimer); twilightTimer = setTimeout(() => html.classList.remove("twilight"), 2000);
+    }
+    html.setAttribute("data-theme", t);
     const btn = $("#theme-toggle");
     if (btn) {
       btn.innerHTML = t === "dark" ? ICON.sun : ICON.moon;
@@ -111,7 +117,7 @@
 
     $("#theme-toggle").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      set("kota.theme", next); applyTheme(next); Sound.play("click");
+      set("kota.theme", next); applyTheme(next, true); Sound.play("click");
     });
     const sb = $("#sound-toggle");
     const paintSound = () => { sb.innerHTML = Sound.on ? ICON.soundOn : ICON.soundOff; const l = Sound.on ? "Sound effects on. Turn off" : "Sound effects off. Turn on"; sb.setAttribute("aria-label", l); sb.title = l; sb.setAttribute("aria-pressed", String(Sound.on)); };
@@ -216,39 +222,76 @@
 
   /* ---------- Rank-up modal ---------- */
   function knightSVG() { return Art.knight(window.Progress ? Progress.get().knight : {}); }
-  function levelModal(info) {
+  /* Popups wait in a queue, so a rank-up, a secret and a celebration never pile on top of each other. */
+  const modalQueue = [];
+  let modalShowing = false;
+  function modal(o) { modalQueue.push(o); if (!modalShowing) nextModal(); }
+  function nextModal() {
+    const o = modalQueue.shift();
+    if (!o) { modalShowing = false; return; }
+    modalShowing = true;
     const back = document.createElement("div");
     back.className = "modal-backdrop";
-    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="lvl-title">
-      <div class="modal-knight">${knightSVG()}</div>
-      <p class="big-level">Rank ${info.level} unlocked</p>
-      <h2 id="lvl-title" style="font-size:1.8rem">Arise, ${info.name}!</h2>
-      <p class="muted">${info.max ? "You've reached the highest rank in the realm. Legendary!" : `${info.toNext} XP until you become a <strong>${info.nextName}</strong>.`}</p>
-      <button class="btn btn-primary" type="button">Onward! ⚔</button></div>`;
+    const btns = (o.buttons || [{ label: "Onward! ⚔", primary: true }]).map((b, i) =>
+      b.href ? `<a class="btn ${b.primary ? "btn-primary" : "btn-ghost"}" href="${b.href}" data-i="${i}">${b.label}</a>`
+             : `<button class="btn ${b.primary ? "btn-primary" : "btn-ghost"}" type="button" data-i="${i}">${b.label}</button>`).join("");
+    back.innerHTML = `<div class="modal ${o.cls || ""}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      ${o.art ? `<div class="modal-knight">${o.art}</div>` : ""}
+      ${o.kicker ? `<p class="big-level">${o.kicker}</p>` : ""}
+      <h2 id="modal-title" style="font-size:1.8rem">${o.title}</h2>
+      <div class="modal-body">${o.body || ""}</div>
+      <div class="modal-actions">${btns}</div></div>`;
     document.body.appendChild(back);
-    const btn = back.querySelector("button"); const prev = document.activeElement;
-    btn.focus();
-    const close = () => { back.remove(); if (prev && prev.focus) prev.focus(); };
-    btn.addEventListener("click", close);
+    const focusables = () => [...back.querySelectorAll("a, button")];
+    const prev = document.activeElement;
+    focusables()[0].focus();
+    const close = () => { back.remove(); if (prev && prev.focus && document.body.contains(prev)) prev.focus({ preventScroll: true }); setTimeout(nextModal, 250); };
+    back.querySelectorAll("[data-i]").forEach(el => el.addEventListener("click", () => { const b = (o.buttons || [])[+el.dataset.i]; if (b && b.onClick) b.onClick(); close(); }));
     back.addEventListener("click", e => { if (e.target === back) close(); });
-    back.addEventListener("keydown", e => { if (e.key === "Escape") close(); if (e.key === "Tab") { e.preventDefault(); btn.focus(); } });
-    confetti(); Sound.play("level");
+    back.addEventListener("keydown", e => {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") { const f = focusables(), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+    });
+    if (o.confetti) confetti();
+    if (o.sound) Sound.play(o.sound);
+  }
+  const gearList = items => items.map(g => `<li>${g.name} ${g.slot}</li>`).join("");
+  function levelModal(info, gear) {
+    modal({
+      art: knightSVG(), kicker: `Rank ${info.level} unlocked`, title: `Arise, ${info.name}!`, confetti: true, sound: "level",
+      body: `<p class="muted">${info.max ? "You've reached the highest rank in the realm. Legendary!" : `${info.toNext} XP until you become a <strong>${info.nextName}</strong>.`}</p>` +
+        (gear && gear.length ? `<div class="unlock-box"><strong>New gear in the Armory</strong><ul>${gearList(gear)}</ul></div>` : ""),
+      buttons: gear && gear.length ? [{ label: "Onward! ⚔", primary: true }, { label: "Visit the Armory", href: "dashboard.html#forge" }] : undefined,
+    });
+  }
+  function championModal() {
+    if (window.Progress) Progress.markChampionSeen();
+    modal({
+      cls: "champion", art: knightSVG(), kicker: "Every badge earned", title: "Champion of the Realm!", confetti: true, sound: "win",
+      body: `<p>You've collected every badge in the realm. The bards are already writing songs about you.</p>
+        <div class="unlock-box"><strong>Your rewards</strong><ul><li>Starlight armor</li><li>Gold shield</li><li>A new challenge: <strong>Glitchmaw Unbound</strong>, a harder rematch with new questions and a timer</li></ul></div>`,
+      buttons: [{ label: "Face Glitchmaw Unbound ⚔", primary: true, href: "dragon.html?mode=unbound" }, { label: "Visit the Armory", href: "dashboard.html#forge" }],
+    });
   }
 
   /* ---------- Progress events → UI ---------- */
-  let modalOpen = false;
   document.addEventListener("progress:change", e => {
     updateChip();
     const events = e.detail.events || [];
-    let lvl = null;
+    let lvl = null, champ = false, gear = [];
     events.forEach((ev, i) => {
       setTimeout(() => {
         if (ev.type === "xp") { toast("+" + ev.amount + " XP", ev.label); Sound.play("coin"); }
-        if (ev.type === "badge") { toast("Badge earned!", ev.badge.name + ": " + ev.badge.desc, Art.badge(ev.badge)); Sound.play("badge"); }
-      }, i * 350);
+        if (ev.type === "badge") { toast("Badge earned!", ev.badge.name + ": " + (ev.badge.secret ? "You found a secret of the realm." : ev.badge.desc), Art.badge(ev.badge)); Sound.play("badge"); }
+      }, Math.min(i, 8) * 350);
       if (ev.type === "level") lvl = ev.info;
+      if (ev.type === "champion") champ = true;
+      if (ev.type === "gear") gear = gear.concat(ev.items);
     });
-    if (lvl && !modalOpen) { modalOpen = true; setTimeout(() => { levelModal(lvl); modalOpen = false; }, events.length * 350 + 300); }
+    const wait = Math.min(events.length, 4) * 350 + 300;      // popups never wait long, so a quick page change can't swallow them
+    if (lvl) setTimeout(() => levelModal(lvl, gear), wait);
+    else if (gear.length) setTimeout(() => toast("New gear unlocked!", gear.map(g => g.name + " " + g.slot).join(", ") + ". Find it in the Armory.", '<span aria-hidden="true" style="font-size:1.3rem">⚔</span>'), wait);
+    if (champ) setTimeout(championModal, wait + 100);
   });
 
   /* ---------- Reveal on scroll ---------- */
@@ -272,6 +315,8 @@
   scenes();
   reveals();
   document.addEventListener("knight:change", scenes);
+  // If the celebration was missed (page changed too soon), show it on the next page.
+  if (window.Progress && Progress.championPending()) setTimeout(() => { if (Progress.championPending()) championModal(); }, 700);
 
-  window.UI = { toast, confetti, badgeSVG: Art.badge, knightSVG, Sound, $ };
+  window.UI = { toast, confetti, badgeSVG: Art.badge, knightSVG, Sound, $, modal };
 })();

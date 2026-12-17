@@ -108,6 +108,9 @@
     tree:  ["..Y..", ".YYY.", "YYYYY", "..Y..", "..Y.."],
     moon:  [".YYY.", "YY...", "YY...", "YY...", ".YYY."],
     cross: ["..Y..", "..Y..", "YYYYY", "..Y..", "..Y.."],
+    book:  ["YY.YY", "YYyYY", "YYyYY", "YYyYY", "..y.."],
+    flame: ["..Y..", ".YY..", ".YYY.", "YYyYY", ".YYY."],
+    dragon:["Y..Y.", "YYYYY", ".YyYY", "YYYY.", "Y.Y.."],
   };
   // Armor palettes (palette swapping). a/b are used by the Armory swatches.
   const ARMOR = {
@@ -115,6 +118,11 @@
     gold:     { a: "#f3cd6a", b: "#c8952c", h: "#fff3c4", d: "#85560f" },
     bronze:   { a: "#d9a273", b: "#a8693f", h: "#f6d6b6", d: "#68391d" },
     obsidian: { a: "#6f7690", b: "#474d66", h: "#a8b0cc", d: "#262a3b" },
+    verdant:  { a: "#6fbf73", b: "#3f8a4f", h: "#c4f0b8", d: "#1f4f2e" },
+    ember:    { a: "#f08a4b", b: "#b8502a", h: "#ffd0a8", d: "#6e2a14" },
+    royal:    { a: "#d84a4a", b: "#9a2632", h: "#ffd27a", d: "#561421" },
+    starlight:{ a: "#e9ecff", b: "#a9b2ee", h: "#ffffff", d: "#5a62b8" },
+    dragonscale:{ a: "#3fb59a", b: "#23786a", h: "#ffe08a", d: "#123f3a" },
   };
 
   /* ---------- The knight (25 x 35 pixels, drawn at 4 units = 100 x 140) ---------- */
@@ -214,7 +222,7 @@
   function knight(o = {}) {
     const k = Object.assign({ armor: "steel", cape: "#c23b3b", shield: "#2f5fd0", crest: "star", plume: null }, o);
     const ar = ARMOR[k.armor] || ARMOR.steel;
-    const plume = k.plume || k.cape;
+    const plume = k.plume && k.plume !== "cape" ? k.plume : k.cape;
     const pal = {
       o: INK, A: ar.a, a: ar.b, h: ar.h, d: ar.d, V: "#141020",
       P: plume, p: dk(plume, 35), C: k.cape, c: dk(k.cape, 30),
@@ -420,19 +428,54 @@
     return `<g transform="translate(${x} ${y}) scale(${s})">${g.svg({ R: "var(--roof)", r: dk("var(--roof)", 25), g: "#2a1d18", Y: "#f3cd6a", B: "#6b4425", o: INK }, 3, -30, -44)}${flame}</g>`;
   }
   function mountain(x, y, w, h, fill = "var(--mountain)") {
-    const u = 6, gw = Math.max(4, Math.round(w / u)), gh = Math.max(4, Math.round(h / u));
-    const g = new Grid(gw + 2, gh + 1);
-    g.poly([[1, gh + 1], [gw / 2 + 1, 0], [gw + 1, gh + 1]], "M");
-    const cap = Math.max(2, Math.round(gh * .28));
-    for (let yy = 0; yy < gh; yy++) for (let xx = 0; xx < gw + 2; xx++) {
-      const c = g.get(xx, yy);
-      if (!c) continue;
-      const zig = (xx % 3 === 0) ? 1 : 0;
-      if (yy < cap - zig) g.set(xx, yy, "N");
-      else if (xx > gw / 2 + 1) g.set(xx, yy, "m");
+    const u = 6, gw = Math.max(6, Math.round(w / u)), gh = Math.max(5, Math.round(h / u));
+    const seed = (w * 7 + h * 13) % 97, rnd = i => Math.abs(Math.sin(seed * 9.13 + i * 3.7)) % 1;
+    const cx = gw / 2 + 1 + (rnd(1) - .5) * gw * .14;                 // apex, a little off-centre
+    const ext = Math.round(gh * .4);                                // roots reach below the base so hills overlap them
+    const pts = [[-ext * .6, gh + 1 + ext]];
+    // left ridge with a shoulder, apex, right ridge with a notch
+    pts.push([cx * .35, gh * (.55 + rnd(2) * .12)], [cx * .55, gh * (.42 + rnd(3) * .1)], [cx * .72, gh * (.3 + rnd(4) * .08)]);
+    pts.push([cx - 1, 1], [cx, 0], [cx + 1.2, 1.4]);
+    const rx = gw + 2 - cx;
+    pts.push([cx + rx * .3, gh * (.28 + rnd(5) * .08)], [cx + rx * .45, gh * (.36 + rnd(6) * .06)], [cx + rx * .62, gh * (.33 + rnd(7) * .1)], [cx + rx * .85, gh * (.62 + rnd(8) * .1)], [gw + 2 + ext * .6, gh + 1 + ext]);
+    const off = Math.ceil(ext * .6) + 1;
+    const g = new Grid(gw + 3 + off * 2, gh + 2 + ext).poly(pts.map(([px_, py]) => [px_ + off, py]), "M");
+    const cap = Math.max(2, Math.round(gh * .3)), cxg = cx + off;
+    for (let yy = 0; yy < gh + 2 + ext; yy++) for (let xx = 0; xx < gw + 3 + off * 2; xx++) {
+      if (!g.get(xx, yy)) continue;
+      const edge = cap - ((xx * 5 + seed) % 3);                     // ragged snow line
+      if (yy < edge) g.set(xx, yy, xx > cxg + 1 ? "n" : "N");
+      else if (xx > cxg + (yy - edge) * .15) g.set(xx, yy, "m");    // shaded east face
+    }
+    // a few rock creases running down from the ridge
+    [[-.18, .5], [.22, .62], [.05, .8]].forEach(([dx, len], i) => {
+      let px_ = Math.round(cxg + dx * gw), top = cap + 1 + i;
+      for (let yy = top; yy < top + gh * len * .55; yy++) { if (g.get(px_, yy) === "M" || g.get(px_, yy) === "m") g.set(px_, yy, "r"); if (yy % 2) px_ += dx < 0 ? -1 : 1; }
+    });
+    g.outline();
+    return `<g transform="translate(${x} ${y})">${g.svg({ M: fill, m: dk(fill, 18), r: dk(fill, 32), N: "var(--snow)", n: dk("var(--snow)", 12), o: INK }, u, -(gw / 2 + 1 + off) * u, -(gh + 2) * u)}</g>`;
+  }
+  /* A rocky hill with terraces and a stone stair, for the castle to stand on.
+     (x, y) is the centre of the flat top; w and h are its size in scene units. */
+  function crag(x, y, w, h) {
+    const u = 6, gw = Math.round(w / u), gh = Math.round(h / u);
+    const g = new Grid(gw, gh);
+    const tiers = [[.16, 0, .84], [.08, .3, .92], [0, .62, 1]];      // [left, top, right] as fractions
+    tiers.forEach(([l, t, r]) => g.rect(Math.round(gw * l), Math.round(gh * t), Math.round(gw * (r - l)), gh, "R"));
+    for (let yy = 0; yy < gh; yy++) for (let xx = 0; xx < gw; xx++) {
+      if (g.get(xx, yy) !== "R") continue;
+      if (!g.get(xx, yy - 1) || !g.get(xx, yy - 2)) g.set(xx, yy, g.get(xx, yy - 1) ? "g" : "G");   // grass caps
+      else if (xx > gw * .6) g.set(xx, yy, "r");
+      if ((yy % 4 === 2 && (xx + yy) % 7 < 3) && g.get(xx, yy) !== "G" && g.get(xx, yy) !== "g") g.set(xx, yy, "k");
+    }
+    // a zig-zag stone stair climbing the front face
+    let sx = Math.round(gw * .32);
+    for (let yy = gh - 1, dir = 1; yy > 1; yy--) {
+      g.rect(sx, yy, 3, 1, (gh - yy) % 2 ? "S" : "s");
+      sx += dir; if (sx > gw * .6 || sx < gw * .28) dir = -dir;
     }
     g.outline();
-    return `<g transform="translate(${x} ${y})">${g.svg({ M: fill, m: dk(fill, 18), N: "var(--snow)", o: INK }, u, -(gw / 2 + 1) * u, -(gh + 1) * u)}</g>`;
+    return `<g class="crag">${g.svg({ R: "var(--stone-dark)", r: dk("var(--stone-dark)", 22), k: dk("var(--stone-dark)", 38), G: "var(--hill-2)", g: dk("var(--hill-2)", 18), S: "var(--stone)", s: dk("var(--stone)", 15), o: INK }, u, x - gw * u / 2, y)}</g>`;
   }
   function cloud(x, y, s = 1) {
     const g = new Grid(20, 8).ell(10, 5, 9, 3, "c").ell(7, 3.5, 4, 3.5, "c").ell(12, 3, 5, 3.2, "c").rim(["c"], "C", 0, 1);
@@ -455,10 +498,13 @@
     const u = 8, cx = W * .66, cy = H * .17;
     const sun = new Grid(13, 13).ell(6.5, 6.5, 6.5, 6.5, "s").ell(6.5, 6.5, 4.6, 4.6, "S").rim(["S"], "L", -1, -1);
     const moon = new Grid(11, 11).ell(5.5, 5.5, 5.5, 5.5, "M").ell(8, 4, 4.6, 4.6, "").set(3, 6, "m").set(4, 8, "m").set(2, 4, "m");
+    const glow = id("glow");
     return `${s}
+      <defs><linearGradient id="${glow}" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#ff9a52" stop-opacity="0"/><stop offset=".72" stop-color="#ff7a45" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf6b" stop-opacity=".9"/></linearGradient></defs>
+      <rect class="sky-glow" width="${W}" height="${H}" fill="url(#${glow})"/>
       <g class="stars" fill="#fff">${stars}</g>
-      <g class="sun">${sun.svg({ s: "rgba(255,230,128,.45)", S: "#ffd34d", L: "#fff0a6" }, u, cx - 52, cy - 52)}</g>
-      <g class="moon">${moon.svg({ M: "#f4f1dc", m: "#d6d0b4" }, u, cx - 44, cy - 44)}</g>`;
+      <g class="sun-arc"><g class="sun">${sun.svg({ s: "rgba(255,230,128,.45)", S: "var(--sun-core)", L: lt("var(--sun-core)", 45) }, u, cx - 52, cy - 52)}</g></g>
+      <g class="moon-arc"><g class="moon">${moon.svg({ M: "#f4f1dc", m: "#d6d0b4" }, u, cx - 44, cy - 44)}</g></g>`;
   }
   function hills(W, H, layer) {
     const y = { 3: .62, 2: .72, 1: .84 }[layer];
@@ -489,11 +535,13 @@
     const knightAt = (x, s) => `<g transform="translate(${x} ${H * .9 - 140 * s}) scale(${s})" class="scene-knight">${strip(knight(Object.assign({}, o.knight)))}</g>`;
     const road = (pts) => `<path d="${pts}" fill="none" stroke="var(--path)" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter"/>`;
     if (kind === "hero") {
-      mid = mountain(980, H * .64, 360, 210, "var(--far)") + mountain(1220, H * .64, 300, 170, "var(--far)") +
+      mid = mountain(980, H * .64, 360, 210, "var(--far)") + mountain(1420, H * .66, 300, 170, "var(--far)") +
+        crag(1275, H * .6 - 14, 270, H * .16) +
         `<g transform="translate(1180 ${H * .6 - 175}) scale(.95)">${castle()}</g>` +
         `<g class="scene-dragon-fly"><g transform="translate(1250 ${H * .12}) scale(.42)">${strip(dragon())}</g></g>`;
-      fg = pine(40, H * .78, 1.7) + tree(140, H * .8, 1.7) + tree(250, H * .86, 1.25) + pine(1530, H * .84, 1.9) + pine(1440, H * .9, 1.4) + tree(1350, H * .94, 1.3) + house(860, H * .78, 1.1) + house(940, H * .77, .9, "var(--roof-2)") +
-        road(`M300 ${H}L420 ${H * .92}L560 ${H * .87}L760 ${H * .81}L960 ${H * .76}L1150 ${H * .7}`) +
+      fg = road(`M300 ${H}L420 ${H * .92}L560 ${H * .87}L760 ${H * .83}L960 ${H * .8}L1160 ${H * .76}`) +
+        pine(40, H * .78, 1.7) + tree(140, H * .8, 1.7) + tree(250, H * .86, 1.25) + pine(1530, H * .84, 1.9) + pine(1440, H * .9, 1.4) + tree(1350, H * .94, 1.3) +
+        house(820, H * .76, 1.1) + house(915, H * .745, .9, "var(--roof-2)") +
         knightAt(560, .95);
     } else if (kind === "foundations") {
       mid = pine(120, H * .7, 1.5) + pine(260, H * .68, 1.8) + tree(420, H * .72, 1.5) + pine(1180, H * .7, 1.7) + tree(1320, H * .72, 1.6) + pine(1480, H * .7, 1.9);
@@ -505,12 +553,12 @@
       mid = mountain(250, H * .74, 520, 300) + mountain(620, H * .74, 420, 230, "var(--far)") + mountain(1150, H * .74, 560, 330) + mountain(1450, H * .74, 380, 220, "var(--far)");
       fg = pine(1500, H * .95, 1.4) + knightAt(240, .8);
     } else if (kind === "keep") {
-      mid = mountain(300, H * .7, 420, 200, "var(--far)") + `<g transform="translate(980 ${H * .66 - 175}) scale(1.05)">${castle({ flag: "#7a1f2b" })}</g>` +
+      mid = mountain(300, H * .7, 420, 200, "var(--far)") + crag(1082, H * .66 + 2, 290, H * .14) + `<g transform="translate(980 ${H * .66 - 175}) scale(1.05)">${castle({ flag: "#7a1f2b" })}</g>` +
         `<g class="scene-dragon-fly"><g transform="translate(640 ${H * .2}) scale(.5)">${strip(dragon())}</g></g>`;
       fg = pine(80, H * .94, 1.6) + knightAt(260, .8);
     }
     const clouds = cloud(260, H * .2, 1.2) + cloud(700, H * .12, .9) + cloud(1100, H * .26, 1);
-    return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" ${SVG_ATTR} aria-hidden="true" focusable="false">
+    return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" ${SVG_ATTR} aria-hidden="true" focusable="false" style="--sink:${Math.round(H * .72)}px;--drift:${Math.round(W * .1)}px">
       ${sky(W, H)}<g class="clouds">${clouds}</g>${hills(W, H, 3)}${mid}${hills(W, H, 2)}${hills(W, H, 1)}${fg}${fireflies(W, H)}</svg>`;
   }
 
@@ -548,6 +596,12 @@
     flame:  ["...#...", "..##...", "..###..", ".####..", ".##+##.", "##+++##", ".#####."],
     dragon: ["....#.#", "...####", "..##+##", "#######", "###....", "######.", ".#####."],
     sword:  ["...#...", "...#...", "...#...", "...#...", ".#####.", "...#...", "..###.."],
+    flag:   ["#......", "####...", "#####..", "####...", "#......", "#......", "#......"],
+    wave:   [".......", ".##..##", "#..##..", ".......", ".##..##", "#..##..", "......."],
+    oak:    ["..###..", ".#####.", "###+###", ".#####.", "...#...", "...#...", "..###.."],
+    anvil:  ["#######", ".#####.", "...#...", "..###..", ".#####.", "#######", "......."],
+    peak:   ["...#...", "..###..", "..#+#..", ".##+##.", ".#####.", "###.###", "#######"],
+    scroll: [".#####.", "#+...+#", ".#####.", ".#+++#.", ".#####.", "#+...+#", ".#####."],
   };
   function badge(b) {
     const pal = { o: INK, G: "#f3cd6a", g: "#c8952c", l: `hsl(${b.hue} 68% 56%)`, F: `hsl(${b.hue} 64% 42%)`, "#": "#ffffff", "+": `hsl(${b.hue} 60% 30%)` };
@@ -559,5 +613,5 @@
     return `<svg class="logo-mark" viewBox="0 0 64 64" ${SVG_ATTR} aria-hidden="true">${px(SHIELD16, pal, 4)}${px(GLYPH.sword, pal, 4, 18, 14)}</svg>`;
   }
 
-  window.Art = { knight, dragon, castle, tree, pine, house, forge, tent, mountain, cloud, scene, badge, logo, px, Grid, CREST, ARMOR, INK, strip };
+  window.Art = { knight, dragon, castle, crag, tree, pine, house, forge, tent, mountain, cloud, scene, badge, logo, px, Grid, CREST, ARMOR, INK, strip };
 })();

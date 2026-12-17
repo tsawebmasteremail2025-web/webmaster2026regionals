@@ -42,14 +42,61 @@
     { id: "guardian",      name: "Guardian of the Peaks", desc: "Clear Integrity Peaks (Ethical AI Use).",        icon: "crown",  hue: 265 },
     { id: "quiz-whiz",     name: "Sharp Mind",         desc: "Pass any trial with a perfect score.",              icon: "star",   hue: 48 },
     { id: "perfectionist", name: "Flawless Knight",    desc: "Perfect scores on all three trials.",               icon: "crown",  hue: 210 },
-    { id: "word-nerd",     name: "Keeper of Spells",   desc: "Learn 10 words in the Spellbook (glossary).",       icon: "book",   hue: 175 },
+    { id: "word-nerd",     name: "Keeper of Spells",   desc: "Prove you know 10 words in the Spellbook (glossary).", icon: "book", hue: 175 },
     { id: "streak-3",      name: "Campfire Streak",    desc: "Train on 3 days in a row.",                         icon: "flame",  hue: 15 },
     { id: "graduate",      name: "Dragonslayer",       desc: "Defeat Glitchmaw, the Hallucination Dragon.",       icon: "dragon", hue: 355 },
+    /* Map secrets: one per area of the Quest Map (descriptions are hints, not spoilers) */
+    { id: "lore-camp",     name: "Trailblazer",        desc: "A secret waits where every journey begins.",         icon: "flag",   hue: 35,  secret: true },
+    { id: "lore-lake",     name: "Keeper of the Lake", desc: "Something glimmers in the Data Lake.",               icon: "wave",   hue: 195, secret: true },
+    { id: "lore-oak",      name: "Friend of the Oak",  desc: "The oldest tree in Neuralwood has a story.",         icon: "oak",    hue: 110, secret: true },
+    { id: "lore-forge",    name: "Forge Whisperer",    desc: "The Promptforge hides a smith's secret.",            icon: "anvil",  hue: 15,  secret: true },
+    { id: "lore-peak",     name: "Summit Seeker",      desc: "Climb to the highest point of Integrity Peaks.",     icon: "peak",   hue: 250, secret: true },
+    { id: "lore-keep",     name: "Dragon Lorekeeper",  desc: "Learn how Glitchmaw came to be.",                    icon: "scroll", hue: 340, secret: true },
+    /* Legendary: not needed for "every badge" */
+    { id: "unbound",       name: "Bane of the Unbound", desc: "Defeat Glitchmaw Unbound, the harder rematch.",     icon: "dragon", hue: 45,  legendary: true },
   ];
+  const CORE_BADGES = BADGES.filter(b => !b.legendary);
+  const SECRETS = ["camp", "lake", "oak", "forge", "peak", "keep"];
+
+  /* ---- Armory gear: unlocked by rank, cleared lands, badges and battles ---- */
+  const GEAR = {
+    armor: [
+      { v: "steel", name: "Steel" }, { v: "bronze", name: "Bronze", req: { rank: 2 } },
+      { v: "verdant", name: "Verdant", req: { mod: "foundations" } }, { v: "ember", name: "Ember", req: { mod: "tools" } },
+      { v: "obsidian", name: "Obsidian", req: { mod: "ethics" } }, { v: "gold", name: "Gold", req: { rank: 5 } },
+      { v: "royal", name: "Dragonslayer", req: { boss: 1 } }, { v: "starlight", name: "Starlight", req: { champion: 1 } },
+      { v: "dragonscale", name: "Dragonscale", req: { hard: 1 } },
+    ],
+    cape: [
+      { v: "#c23b3b", name: "Crimson" }, { v: "#2f5fd0", name: "Royal blue" },
+      { v: "#2e7d3a", name: "Forest green", req: { rank: 3 } }, { v: "#6a43c2", name: "Violet", req: { rank: 4 } },
+      { v: "#e08a1e", name: "Amber", req: { rank: 6 } }, { v: "#2b2b3a", name: "Midnight", req: { rank: 7 } },
+      { v: "#ff5a1f", name: "Dragonfire", req: { boss: 1 } }, { v: "#f2ecd8", name: "Legend white", req: { rank: 8 } },
+    ],
+    shield: [
+      { v: "#2f5fd0", name: "Royal blue" }, { v: "#c23b3b", name: "Crimson" },
+      { v: "#3a3a4a", name: "Iron", req: { rank: 3 } }, { v: "#2e7d3a", name: "Forest green", req: { mod: "foundations" } },
+      { v: "#0f8a8a", name: "Teal", req: { mod: "tools" } }, { v: "#6a43c2", name: "Violet", req: { mod: "ethics" } },
+      { v: "#d9a93a", name: "Gold", req: { champion: 1 } },
+    ],
+    crest: [
+      { v: "star", name: "Star" }, { v: "cross", name: "Cross" },
+      { v: "tree", name: "Tree", req: { mod: "foundations" } }, { v: "sun", name: "Sun", req: { mod: "tools" } },
+      { v: "moon", name: "Moon", req: { mod: "ethics" } }, { v: "crown", name: "Crown", req: { rank: 5 } },
+      { v: "book", name: "Book", req: { badge: "word-nerd" } }, { v: "flame", name: "Flame", req: { badge: "streak-3" } },
+      { v: "dragon", name: "Dragon", req: { boss: 1 } },
+    ],
+    plume: [
+      { v: "cape", name: "Match cape" }, { v: "#f4f1e6", name: "Snow white", req: { rank: 2 } },
+      { v: "#3fbf6a", name: "Emerald", req: { secrets: 3 } }, { v: "#f3cd6a", name: "Gold", req: { rank: 6 } },
+      { v: "#ff7a2f", name: "Phoenix", req: { secrets: 6 } },
+    ],
+  };
+  const SLOT_NAMES = { armor: "armor", cape: "cape", shield: "shield", crest: "crest", plume: "plume" };
 
   /* ---- Storage (always guarded: private mode / blocked storage) ---- */
   function blank() {
-    return { v: 1, xp: 0, name: "", knight: { armor: "steel", cape: "#c23b3b", shield: "#2f5fd0", crest: "star" }, boss: { won: 0, attempts: 0 }, lessons: {}, activities: {}, quizzes: {}, modules: {}, badges: {}, terms: {}, days: [], log: [], created: Date.now() };
+    return { v: 1, xp: 0, name: "", knight: { armor: "steel", cape: "#c23b3b", shield: "#2f5fd0", crest: "star", plume: "cape" }, boss: { won: 0, attempts: 0 }, hard: { won: 0, attempts: 0 }, champion: 0, championSeen: 0, secrets: {}, gearSeen: [], lessons: {}, activities: {}, quizzes: {}, modules: {}, badges: {}, terms: {}, days: [], log: [], created: Date.now() };
   }
   let memoryFallback = null;
   function load() {
@@ -57,7 +104,9 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return memoryFallback || blank();
       const b = blank(), o = JSON.parse(raw);
-      return Object.assign(b, o, { knight: Object.assign(b.knight, o.knight), boss: Object.assign(b.boss, o.boss) });
+      const st = Object.assign(b, o, { knight: Object.assign(b.knight, o.knight), boss: Object.assign(b.boss, o.boss), hard: Object.assign(b.hard, o.hard) });
+      if (!Array.isArray(o.gearSeen)) st.gearSeen = null;   // older save: mark current gear as seen without a flood of toasts
+      return st;
     } catch (e) { return memoryFallback || blank(); }
   }
   function save(s) {
@@ -66,6 +115,7 @@
   }
 
   let state = load();
+  if (!state.gearSeen) state.gearSeen = unlockedGearIds();
   const queue = []; // events for UI: {type:'xp'|'badge'|'level', ...}
 
   function today() {
@@ -168,6 +218,46 @@
     if (Object.keys(state.terms).length >= 10) award("word-nerd");
     if (streak() >= 3) award("streak-3");
     if (state.boss && state.boss.won) award("graduate");
+    SECRETS.forEach(k => { if (state.secrets[k]) award("lore-" + k); });
+    if (state.hard && state.hard.won) award("unbound");
+    if (!state.champion && CORE_BADGES.every(b => state.badges[b.id])) {
+      state.champion = Date.now();
+      queue.push({ type: "champion" });
+    }
+    // newly unlocked Armory gear
+    const fresh = unlockedGearIds().filter(g => !state.gearSeen.includes(g));
+    if (fresh.length) {
+      state.gearSeen = state.gearSeen.concat(fresh);
+      queue.push({ type: "gear", items: fresh.map(g => { const [slot, v] = g.split("|"); return { slot, name: GEAR[slot].find(x => x.v === v).name }; }) });
+    }
+  }
+
+  function gearUnlocked(req) {
+    if (!req) return true;
+    if (req.rank) return levelInfo(state.xp).level >= req.rank;
+    if (req.mod) return moduleProgress(req.mod).complete;
+    if (req.boss) return !!(state.boss && state.boss.won);
+    if (req.hard) return !!(state.hard && state.hard.won);
+    if (req.champion) return !!state.champion;
+    if (req.badge) return !!state.badges[req.badge];
+    if (req.secrets) return Object.keys(state.secrets || {}).length >= req.secrets;
+    return false;
+  }
+  function reqText(req) {
+    if (!req) return "Available from the start";
+    if (req.rank) return "Reach rank " + req.rank + ": " + LEVELS[req.rank - 1].name;
+    if (req.mod) return "Clear " + MODULES[req.mod].region;
+    if (req.boss) return "Defeat Glitchmaw";
+    if (req.hard) return "Defeat Glitchmaw Unbound";
+    if (req.champion) return "Earn every badge";
+    if (req.badge) return "Earn the " + BADGES.find(b => b.id === req.badge).name + " badge";
+    if (req.secrets) return "Find " + req.secrets + " map secrets";
+    return "";
+  }
+  function unlockedGearIds() {
+    const out = [];
+    Object.keys(GEAR).forEach(slot => GEAR[slot].forEach(g => { if (g.req && gearUnlocked(g.req)) out.push(slot + "|" + g.v); }));
+    return out;
   }
 
   function commit() {
@@ -223,6 +313,19 @@
     commit();
   }
   function bossAttempt() { state.boss = Object.assign({ won: 0, attempts: 0 }, state.boss); state.boss.attempts++; save(state); }
+  function hardAttempt() { state.hard = Object.assign({ won: 0, attempts: 0 }, state.hard); state.hard.attempts++; save(state); }
+  function defeatHard() {
+    state.hard = Object.assign({ won: 0, attempts: 0 }, state.hard);
+    if (!state.hard.won) { state.hard.won = Date.now(); addXP(XP.boss, "Defeated Glitchmaw Unbound!"); }
+    commit();
+  }
+  /* Map secrets: returns true the first time a secret is found */
+  function findSecret(id) {
+    if (!SECRETS.includes(id) || state.secrets[id]) return false;
+    state.secrets[id] = Date.now();
+    commit();
+    return true;
+  }
   function setKnight(k) { state.knight = Object.assign({}, state.knight, k); save(state); document.dispatchEvent(new CustomEvent("knight:change")); }
   function setName(name) { state.name = String(name || "").slice(0, 60); save(state); }
   function reset() { state = blank(); memoryFallback = null; try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} commit(); }
@@ -244,6 +347,11 @@
     isActivityDone: id => !!state.activities[id],
     isTermLearned: id => !!state.terms[id],
     completeLesson, completeActivity, recordQuiz, learnTerm, setName, setKnight, reset, exportCode, importCode,
-    allModulesDone, defeatDragon, bossAttempt,
+    allModulesDone, defeatDragon, bossAttempt, defeatHard, hardAttempt,
+    CORE_BADGES, SECRETS, GEAR, SLOT_NAMES, gearUnlocked, reqText, findSecret,
+    isSecretFound: id => !!state.secrets[id],
+    isChampion: () => !!state.champion,
+    championPending: () => !!state.champion && !state.championSeen,
+    markChampionSeen() { if (!state.championSeen) { state.championSeen = Date.now(); save(state); } },
   };
 })();

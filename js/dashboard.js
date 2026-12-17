@@ -13,29 +13,38 @@
     return Math.floor(s / 86400) + "d ago";
   }
 
-  /* ---------- The Armory ---------- */
-  const OPTIONS = {
-    armor: [["steel", "Steel"], ["gold", "Gold"], ["bronze", "Bronze"], ["obsidian", "Obsidian"]],
-    cape: [["#c23b3b", "Crimson"], ["#2f5fd0", "Royal blue"], ["#2e7d3a", "Forest green"], ["#6a43c2", "Violet"], ["#e08a1e", "Amber"], ["#2b2b3a", "Midnight"]],
-    shield: [["#2f5fd0", "Royal blue"], ["#c23b3b", "Crimson"], ["#2e7d3a", "Forest green"], ["#6a43c2", "Violet"], ["#0f8a8a", "Teal"], ["#3a3a4a", "Iron"]],
-    crest: [["star", "Star"], ["crown", "Crown"], ["sun", "Sun"], ["tree", "Tree"], ["moon", "Moon"], ["cross", "Cross"]],
-  };
+  /* ---------- The Armory: gear unlocks with progress ---------- */
+  const crestSVG = v => `<svg viewBox="0 0 5 5" shape-rendering="crispEdges">${Art.px(Art.CREST[v] || [], { Y: "currentColor", y: "currentColor" }, 1)}</svg>`;
   function buildForge() {
     const k = Progress.get().knight;
-    const fill = (key, render) => {
-      $("sw-" + key).innerHTML = OPTIONS[key].map(([v, label]) => `<button type="button" class="swatch" data-k="${key}" data-v="${v}" aria-label="${label}" title="${label}" aria-pressed="${k[key] === v}" style="${render(v)}">${key === "crest" ? `<svg viewBox="-12 -12 24 24" fill="currentColor" color="currentColor">${Art.CREST[v]}</svg>` : ""}</button>`).join("");
+    const look = {
+      armor: v => `background:linear-gradient(135deg, ${Art.ARMOR[v].a} 50%, ${Art.ARMOR[v].b} 50%)`,
+      cape: v => `background:${v}`, shield: v => `background:${v}`,
+      crest: () => `background:var(--bg-elev-2);color:var(--brand-2)`,
+      plume: v => v === "cape" ? `background:linear-gradient(135deg, ${k.cape} 50%, var(--bg-elev-2) 50%)` : `background:${v}`,
     };
-    fill("armor", v => `background:linear-gradient(135deg, ${Art.ARMOR[v].a} 50%, ${Art.ARMOR[v].b} 50%)`);
-    fill("cape", v => `background:${v}`);
-    fill("shield", v => `background:${v}`);
-    fill("crest", () => `background:var(--bg-elev-2);color:var(--brand-2)`);
+    Object.keys(Progress.GEAR).forEach(slot => {
+      const cur = k[slot] || (slot === "plume" ? "cape" : "");
+      $("sw-" + slot).innerHTML = Progress.GEAR[slot].map(g => {
+        const open = Progress.gearUnlocked(g.req), how = Progress.reqText(g.req);
+        const label = open ? `${g.name} ${slot}` : `${g.name} ${slot}, locked. ${how}`;
+        return `<button type="button" class="swatch${open ? "" : " locked"}" data-k="${slot}" data-v="${g.v}" data-how="${esc(how)}" data-name="${esc(g.name)}" aria-label="${esc(label)}" title="${esc(open ? g.name : g.name + " (locked): " + how)}" aria-pressed="${cur === g.v}"${open ? "" : ' aria-disabled="true"'} style="${look[slot](g.v)}">${slot === "crest" ? crestSVG(g.v) : ""}${open ? "" : '<span class="lock" aria-hidden="true">🔒</span>'}</button>`;
+      }).join("");
+    });
     document.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => {
+      const hint = $("forge-hint");
+      if (b.classList.contains("locked")) {
+        hint.innerHTML = `🔒 <strong>${esc(b.dataset.name)}</strong> is locked. To unlock it: ${esc(b.dataset.how)}.`;
+        UI.Sound.play("hurt"); return;
+      }
       Progress.setKnight({ [b.dataset.k]: b.dataset.v });
       document.querySelectorAll(`.swatch[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      hint.textContent = `Equipped: ${b.dataset.name} ${b.dataset.k}.`;
       UI.Sound.play("click"); paintKnight();
+      if (b.dataset.k === "cape") { const pl = document.querySelector('.swatch[data-k="plume"][data-v="cape"]'); if (pl) pl.style.background = `linear-gradient(135deg, ${b.dataset.v} 50%, var(--bg-elev-2) 50%)`; }
     }));
     const nm = $("k-name"); nm.value = Progress.get().name || "";
-    nm.addEventListener("input", () => { Progress.setName(nm.value); paintNames(); });
+    nm.oninput = () => { Progress.setName(nm.value); paintNames(); };
   }
   function paintKnight() {
     const svg = UI.knightSVG();
@@ -61,7 +70,7 @@
 
     const lessonTotal = Object.values(Progress.MODULES).reduce((s, m) => s + m.lessons, 0);
     $("s-lessons").textContent = Object.keys(st.lessons).length + "/" + lessonTotal;
-    $("s-badges").textContent = Object.keys(st.badges).length + "/" + Progress.BADGES.length;
+    $("s-badges").textContent = Progress.CORE_BADGES.filter(b => st.badges[b.id]).length + "/" + Progress.CORE_BADGES.length;
     $("s-streak").textContent = Progress.streak() + " 🔥";
     const days = new Set(st.days), row = [];
     for (let i = 6; i >= 0; i--) {
@@ -87,13 +96,13 @@
         <span class="mc-num">Final battle</span>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem"><h3 style="font-size:1.05rem">Glitchmaw's Keep</h3><strong style="color:var(--accent)">${won ? "♛" : open ? "⚔" : "🔒"}</strong></div>
         <div class="progress" style="margin:.4rem 0 .7rem"><span style="width:${won ? 100 : 0}%"></span></div>
-        <p class="muted" style="font-size:.86rem;margin-bottom:.8rem">${won ? "Dragon defeated!" : open ? "The gates are open." : "Clear all three lands to unseal."}<br>Attempts: ${st.boss.attempts || 0}</p>
-        <a class="btn ${open && !won ? "btn-primary" : "btn-ghost"} btn-sm" href="dragon.html">${won ? "Rematch" : open ? "Face the dragon" : "View the keep"} →</a></div>`;
+        <p class="muted" style="font-size:.86rem;margin-bottom:.8rem">${won ? "Dragon defeated!" : open ? "The gates are open." : "Clear all three lands to unseal."}<br>Attempts: ${st.boss.attempts || 0}${Progress.isChampion() ? `<br>Glitchmaw Unbound: ${st.hard.won ? "defeated ♛" : "awaits you"}` : ""}</p>
+        <a class="btn ${open && !won ? "btn-primary" : "btn-ghost"} btn-sm" href="${Progress.isChampion() && !st.hard.won ? "dragon.html?mode=unbound" : "dragon.html"}">${Progress.isChampion() && !st.hard.won ? "Face the Unbound" : won ? "Rematch" : open ? "Face the dragon" : "View the keep"} →</a></div>`;
 
     $("badges").innerHTML = Progress.BADGES.map(b => {
       const got = st.badges[b.id];
       return `<div class="badge ${got ? "earned" : "locked"}" role="img" aria-label="${esc(b.name)} badge, ${got ? "earned" : "locked"}: ${esc(b.desc)}">
-        <div class="badge-icon">${Art.badge(b)}</div><h4>${esc(b.name)}</h4><p>${got ? "Earned " + new Date(got).toLocaleDateString() : esc(b.desc)}</p></div>`;
+        <div class="badge-icon">${Art.badge(b)}</div><h4>${esc(b.name)}</h4>${b.secret ? '<span class="pill badge-tag">Map secret</span>' : b.legendary ? '<span class="pill badge-tag legend">Legendary</span>' : ""}<p>${got ? "Earned " + new Date(got).toLocaleDateString() : esc(b.desc)}</p></div>`;
     }).join("");
 
     $("log").innerHTML = st.log.length
@@ -135,7 +144,7 @@
     }
   });
 
-  document.addEventListener("progress:change", render);
+  document.addEventListener("progress:change", () => { buildForge(); render(); });
   buildForge();
   render();
 })();
