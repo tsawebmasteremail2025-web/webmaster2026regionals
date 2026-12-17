@@ -35,6 +35,7 @@ js/activities.js      the 6 interactive labs
 js/module.js          lesson/quiz player
 js/dashboard.js       dashboard
 js/glossary.js        searchable glossary (Spellbook)
+js/about.js           About page cast and live numbers
 js/cards.js           land cards
 ```
 
