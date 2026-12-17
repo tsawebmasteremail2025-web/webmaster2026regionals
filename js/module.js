@@ -63,7 +63,7 @@
     const qDone = q && q.best / q.total >= Progress.PASS_RATIO;
     nav.innerHTML = mod.lessons.map((l, i) => `<li class="${Progress.isLessonDone(modKey, i) ? "done" : ""}">
         <button type="button" data-step="${i}" ${i === idx ? 'aria-current="step"' : ""}><span class="ln-dot"><span>${i + 1}</span></span><span>${esc(l.title)}</span></button></li>`).join("") +
-      `<li class="trial ${qDone ? "done" : ""}"><button type="button" data-step="${N}" ${idx === N ? 'aria-current="step"' : ""}><span class="ln-dot"><span>★</span></span><span>Trial: Module Quiz${q ? ` · best ${q.best}/${q.total}` : ""}</span></button></li>`;
+      `<li class="trial ${qDone ? "done" : ""}"><button type="button" data-step="${N}" ${idx === N ? 'aria-current="step"' : ""}><span class="ln-dot"><span>★</span></span><span>Trial: ${esc(mod.trial.boss.name)}${q ? ` · best ${q.best}/${q.total}` : ""}</span></button></li>`;
     nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
     const p = Progress.moduleProgress(modKey);
     document.getElementById("mp-pct").textContent = p.pct + "%";
@@ -110,68 +110,122 @@
     });
   }
 
+  /* ---------- The trial: a mini-boss battle, one question at a time ----------
+     No hearts here: a wrong answer only means the mini-boss dodges, and you see
+     the explanation. Scoring and XP work exactly like a normal 5-question quiz.
+     Five right answers in a row earns a healing elixir for the Glitchmaw battles. */
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function renderQuiz() {
-    const qs = mod.quiz;
-    const prev = Progress.get().quizzes[modKey];
+    const T = mod.trial, Bo = T.boss, prev = Progress.get().quizzes[modKey];
+    const total = mod.quiz.length, need = Math.ceil(total * Progress.PASS_RATIO);
     stage.innerHTML = `<article class="lesson card quiz" style="padding:clamp(1.3rem,4vw,2.4rem);--accent:var(--mod-${modKey})">
-      <div class="trial-banner"><div class="tb-icon">${Art.badge({ id: "trial-" + modKey, hue: { foundations: 125, tools: 22, ethics: 265 }[modKey], icon: "star" })}</div>
-        <div><strong style="font-family:var(--font-display);font-size:1.15rem">${esc(mod.trial.name)}</strong><p class="muted" style="margin:.2rem 0 0;font-style:italic">${esc(mod.trial.intro)}</p></div></div>
-      <div class="lesson-head"><span class="pill accent">Module Quiz</span><span class="pill">${qs.length} questions</span><span class="pill">+${Progress.XP.quizCorrect} XP per new correct</span><span class="pill">Pass: ${Math.ceil(qs.length * Progress.PASS_RATIO)}/${qs.length}</span>
+      <div class="lesson-head"><span class="pill accent">Module Quiz · Mini-boss</span><span class="pill">${total} questions</span><span class="pill">+${Progress.XP.quizCorrect} XP per new correct</span><span class="pill">Pass: ${need}/${total}</span>
       ${prev ? `<span class="pill ok">Best: ${prev.best}/${prev.total}</span>` : ""}</div>
-      <h2 id="lesson-title" tabindex="-1">Check your understanding</h2>
-      <p class="muted">Pass the trial to clear ${esc(mod.region)}. You can retry anytime. XP is only awarded when you beat your best score.</p>
-      <form id="quiz-form" novalidate>
-        ${qs.map((q, i) => `<div class="quiz-q"><fieldset><legend>${i + 1}. ${esc(q.q)}</legend>
-          ${q.options.map((o, j) => `<label class="quiz-opt"><input type="radio" name="q${i}" value="${j}" required><span>${esc(o)}</span></label>`).join("")}
-          <div class="quiz-explain">${esc(q.explain)}</div></fieldset></div>`).join("")}
-        <p class="feedback bad" id="quiz-warn" aria-live="assertive"></p>
-        <div class="lesson-actions"><button type="button" class="btn btn-ghost" id="prev">← Last lesson</button><button type="submit" class="btn btn-primary">Submit answers</button></div>
-      </form>
-      <div id="quiz-result"></div></article>`;
+      <div class="trial-intro">
+        <div class="trial-boss-art">${Art.minion(modKey)}</div>
+        <div>
+          <p class="eyebrow">${esc(mod.region)} · Trial</p>
+          <h2 id="lesson-title" tabindex="-1">${esc(T.name)}</h2>
+          <p>${esc(T.intro)}</p>
+          <ul class="trial-rules">
+            <li>⚔ Each right answer strikes the ${esc(Bo.name)}. Get ${need} of ${total} right to win the trial.</li>
+            <li>🛡 No hearts in trials. A wrong answer just shows you the explanation.</li>
+            <li><span class="potion-inline">${Art.potion()}</span> Get ${Progress.POTION_STREAK} right in a row to earn a <strong>healing elixir</strong> for the Glitchmaw battles${Progress.trialPotionUsed(modKey) ? " (you already earned this trial's elixir)" : ""}.</li>
+          </ul>
+          <div class="lesson-actions" style="justify-content:flex-start"><button type="button" class="btn btn-primary" id="begin-trial">Begin the trial ⚔</button><button type="button" class="btn btn-ghost" id="prev">← Last lesson</button></div>
+        </div>
+      </div></article>`;
     stage.querySelector("#prev").addEventListener("click", () => go(N - 1));
-    const form = stage.querySelector("#quiz-form");
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      const answers = qs.map((_, i) => { const c = form.querySelector(`input[name="q${i}"]:checked`); return c ? +c.value : null; });
-      const missing = answers.findIndex(a => a === null);
-      if (missing !== -1) {
-        stage.querySelector("#quiz-warn").textContent = `Please answer question ${missing + 1} before submitting.`;
-        form.querySelector(`input[name="q${missing}"]`).focus();
-        return;
+    stage.querySelector("#begin-trial").addEventListener("click", trialFight);
+  }
+
+  function trialFight() {
+    const T = mod.trial, Bo = T.boss, st = Progress.get();
+    const qs = mod.quiz.map(q => { const o = shuffle(q.options.map((_, i) => i)); return Object.assign({}, q, { options: o.map(i => q.options[i]), answer: o.indexOf(q.answer) }); });
+    const total = qs.length, need = Math.ceil(total * Progress.PASS_RATIO), taunts = shuffle(Bo.taunts);
+    let qi = 0, correct = 0, streak = 0, best = 0, locked = false;
+    stage.innerHTML = `<article class="lesson card quiz trial-battle" style="padding:clamp(1rem,3vw,1.6rem);--accent:var(--mod-${modKey})">
+      <div class="arena mini" id="arena">
+        <div class="scene-wrap">${Art.scene(modKey, { knight: st.knight, h: 460 })}</div>
+        <div class="hud">
+          <div class="hud-box"><strong>${esc(st.name || "Sir Knight")}</strong><span class="streak" id="streak" aria-live="off"></span></div>
+          <div class="hud-box boss-hp"><strong>${esc(Bo.name)}</strong><div class="progress" role="progressbar" aria-label="${esc(Bo.name)} health" aria-valuemin="0" aria-valuemax="${total}" id="hp-wrap"><span id="hp" style="width:100%"></span></div></div>
+        </div>
+        <div class="fighter f-hero" id="hero">${Art.knight(st.knight)}</div>
+        <div class="fighter boss mini m-${modKey}" id="boss">${Art.minion(modKey)}</div>
+      </div>
+      <div id="qcard" style="margin-top:1.2rem"></div>
+      <p class="visually-hidden" aria-live="assertive" id="announce"></p></article>`;
+    const $ = id => stage.querySelector("#" + id), hero = $("hero"), boss = $("boss"), arena = $("arena");
+    const anim = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+    const pop = (text, side, bad) => { const d = document.createElement("div"); d.className = "dmg" + (bad ? " miss" : ""); d.textContent = text; d.style.left = side === "boss" ? "64%" : "14%"; d.style.top = "30%"; arena.appendChild(d); setTimeout(() => d.remove(), 1000); };
+    function hud() {
+      $("hp").style.width = ((total - correct) / total * 100) + "%";
+      $("hp-wrap").setAttribute("aria-valuenow", total - correct);
+      $("streak").innerHTML = `🔥 Streak ${streak} / ${Progress.POTION_STREAK} · <span class="potion-inline">${Art.potion()}</span> ${Progress.potions()}`;
+    }
+    function ask() {
+      locked = false;
+      const q = qs[qi];
+      $("qcard").innerHTML = `<div class="taunt"><b>${esc(Bo.name)}:</b> “${esc(taunts[qi % taunts.length])}”</div>
+        <h3 id="q-title" tabindex="-1">Question ${qi + 1} of ${total} · ${esc(q.q)}</h3>
+        <div style="display:grid;gap:.55rem;margin-top:1rem" role="group" aria-labelledby="q-title">
+          ${q.options.map((o, j) => `<button type="button" class="choice" style="text-align:left;padding:.75rem 1rem" data-j="${j}"><strong>${j + 1}.</strong> ${esc(o)}</button>`).join("")}
+        </div>
+        <div class="feedback" id="fb" aria-live="polite"></div><div id="next-wrap" style="margin-top:1rem"></div>`;
+      stage.querySelectorAll("#qcard .choice").forEach(b => b.addEventListener("click", () => answer(+b.dataset.j)));
+      $("q-title").focus({ preventScroll: true });
+    }
+    function answer(j) {
+      if (locked) return; locked = true;
+      const q = qs[qi], right = j === q.answer;
+      stage.querySelectorAll("#qcard .choice").forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add("correct"); else if (k === j) b.classList.add("wrong"); });
+      const fb = $("fb");
+      if (right) {
+        correct++; streak++; best = Math.max(best, streak);
+        anim(hero, "attack", 600); setTimeout(() => { anim(boss, "hurt", 500); pop("HIT!", "boss"); UI.Sound.play("hit"); hud(); }, 260);
+        fb.className = "feedback good"; fb.innerHTML = `<strong>Direct hit!</strong> ${esc(q.explain)}`;
+        $("announce").textContent = `Correct. You strike the ${Bo.name}. Streak ${streak}.`;
+      } else {
+        streak = 0;
+        anim(boss, "dodge", 600); setTimeout(() => { pop("MISS", "boss", true); UI.Sound.play("hurt"); hud(); }, 200);
+        fb.className = "feedback bad"; fb.innerHTML = `<strong>${esc(Bo.miss)}</strong> ${esc(q.explain)}`;
+        $("announce").textContent = `Not quite. ${Bo.miss} Streak reset.`;
       }
-      stage.querySelector("#quiz-warn").textContent = "";
-      let correct = 0;
-      qs.forEach((q, i) => {
-        const opts = form.querySelectorAll(`input[name="q${i}"]`);
-        opts.forEach((inp, j) => {
-          const lab = inp.closest(".quiz-opt");
-          if (j === q.answer) lab.classList.add("correct");
-          else if (j === answers[i]) lab.classList.add("wrong");
-          inp.disabled = true;
-        });
-        if (answers[i] === q.answer) correct++;
-      });
-      stage.querySelector(".quiz").classList.add("graded");
-      form.querySelector('button[type="submit"]').remove();
-      const pass = correct / qs.length >= Progress.PASS_RATIO;
-      Progress.recordQuiz(modKey, correct, qs.length);
+      qi++;
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-primary";
+      btn.textContent = qi < total ? "Next question →" : "See the result ⚔";
+      $("next-wrap").appendChild(btn);
+      setTimeout(() => btn.focus({ preventScroll: true }), 50);
+      btn.addEventListener("click", () => qi < total ? ask() : finish());
+    }
+    function finish() {
+      const pass = correct >= need;
+      Progress.recordQuiz(modKey, correct, total);
+      const potion = best >= Progress.POTION_STREAK ? Progress.trialPotion(modKey) : null;
       const p = Progress.moduleProgress(modKey);
-      const r = stage.querySelector("#quiz-result");
-      r.innerHTML = `<div class="quiz-result">
-        <div class="big-num grad-text" style="font-size:3rem">${correct}/${qs.length}</div>
-        <h3>${correct === qs.length ? "Flawless victory! 🎉" : pass ? "Trial passed! ⚔" : "Not yet, brave knight. Study and try again."}</h3>
-        <p class="muted">${p.complete ? (nextMod ? `${esc(mod.region)} is cleared! The road to ${esc(window.MODULE_DATA[nextMod].region)} is open.` : Progress.allModulesDone() ? "All three lands are cleared. The gates of Glitchmaw's Keep are open!" : `${esc(mod.region)} is cleared! Finish the other lands to unseal Glitchmaw's Keep.`) : pass ? "Finish any remaining lessons to clear this land." : `You need ${Math.ceil(qs.length * Progress.PASS_RATIO)} correct to pass. Read the explanations above, then try again.`}</p>
+      if (pass) { boss.classList.add("defeated"); UI.Sound.play("win"); } else UI.Sound.play("hurt");
+      if (correct === total) UI.confetti();
+      $("qcard").innerHTML = `<div class="quiz-result" id="quiz-result">
+        <div class="big-num grad-text" style="font-size:3rem">${correct}/${total}</div>
+        <h3>${correct === total ? "Flawless victory! 🎉" : pass ? "Trial passed! ⚔" : "Not yet, brave knight."}</h3>
+        <p>${esc(pass ? Bo.win : Bo.lose)}</p>
+        ${potion === "earned" ? `<p class="potion-note"><span class="potion-inline">${Art.potion()}</span> <strong>${Progress.POTION_STREAK} in a row! You earned a healing elixir.</strong> Use it in the Glitchmaw battles.</p>`
+          : potion === "full" ? `<p class="potion-note"><span class="potion-inline">${Art.potion()}</span> ${Progress.POTION_STREAK} in a row! Your satchel is full (${Progress.POTION_MAX} elixirs), so use one in battle first.</p>` : ""}
+        <p class="muted">${p.complete ? (nextMod ? `${esc(mod.region)} is cleared! The road to ${esc(window.MODULE_DATA[nextMod].region)} is open.` : Progress.allModulesDone() ? "All three lands are cleared. The gates of Glitchmaw's Keep are open!" : `${esc(mod.region)} is cleared! Finish the other lands to unseal Glitchmaw's Keep.`) : pass ? "Finish any remaining lessons to clear this land." : `You need ${need} correct to pass. Review the explanations, then try again.`}</p>
         <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
-          <button type="button" class="btn btn-ghost" id="retake">↺ Retake quiz</button>
+          <button type="button" class="btn btn-ghost" id="retake">↺ Retake the trial</button>
           ${p.complete && nextMod ? `<a class="btn btn-primary" href="module.html?m=${nextMod}">Travel to ${esc(window.MODULE_DATA[nextMod].region)} →</a>` : ""}
           ${p.complete && !nextMod ? `<a class="btn btn-primary" href="${Progress.allModulesDone() ? "dragon.html" : "learn.html"}">${Progress.allModulesDone() ? "Face the dragon →" : "Back to the map →"}</a>` : ""}
           ${!p.complete && pass ? `<a class="btn btn-primary" href="learn.html">Back to the map →</a>` : ""}
         </div></div>`;
-      r.querySelector("#retake").addEventListener("click", () => { renderQuiz(); focusTitle(); });
-      if (correct === qs.length) UI.confetti();
-      UI.Sound.play(pass ? "win" : "hurt");
-      r.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
+      $("retake").addEventListener("click", () => { renderQuiz(); focusTitle(); });
+      $("quiz-result").setAttribute("tabindex", "-1"); $("quiz-result").focus({ preventScroll: true });
+      $("quiz-result").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    hud(); ask();
+    arena.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function focusTitle() { const t = document.getElementById("lesson-title"); if (t) t.focus({ preventScroll: true }); }

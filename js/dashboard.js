@@ -70,6 +70,8 @@
 
     const lessonTotal = Object.values(Progress.MODULES).reduce((s, m) => s + m.lessons, 0);
     $("s-lessons").textContent = Object.keys(st.lessons).length + "/" + lessonTotal;
+    $("s-potions").textContent = Progress.potions() + "/" + Progress.POTION_MAX;
+    document.querySelectorAll("#s-potions + span .potion-inline").forEach(el => el.innerHTML = Art.potion());
     $("s-badges").textContent = Progress.CORE_BADGES.filter(b => st.badges[b.id]).length + "/" + Progress.CORE_BADGES.length;
     $("s-streak").textContent = Progress.streak() + " 🔥";
     const days = new Set(st.days), row = [];

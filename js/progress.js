@@ -96,7 +96,7 @@
 
   /* ---- Storage (always guarded: private mode / blocked storage) ---- */
   function blank() {
-    return { v: 1, xp: 0, name: "", knight: { armor: "steel", cape: "#c23b3b", shield: "#2f5fd0", crest: "star", plume: "cape" }, boss: { won: 0, attempts: 0 }, hard: { won: 0, attempts: 0 }, champion: 0, championSeen: 0, secrets: {}, gearSeen: [], lessons: {}, activities: {}, quizzes: {}, modules: {}, badges: {}, terms: {}, days: [], log: [], created: Date.now() };
+    return { v: 1, xp: 0, name: "", knight: { armor: "steel", cape: "#c23b3b", shield: "#2f5fd0", crest: "star", plume: "cape" }, boss: { won: 0, attempts: 0 }, hard: { won: 0, attempts: 0 }, champion: 0, championSeen: 0, potions: 0, potionTrials: {}, secrets: {}, gearSeen: [], lessons: {}, activities: {}, quizzes: {}, modules: {}, badges: {}, terms: {}, days: [], log: [], created: Date.now() };
   }
   let memoryFallback = null;
   function load() {
@@ -319,6 +319,30 @@
     if (!state.hard.won) { state.hard.won = Date.now(); addXP(XP.boss, "Defeated Glitchmaw Unbound!"); }
     commit();
   }
+  /* Healing elixirs: earned with 5 correct answers in a row, used in the Glitchmaw battles.
+     A trial gives its elixir only once, so retaking a trial can't farm them. */
+  const POTION_STREAK = 5, POTION_MAX = 3;
+  function earnPotion(source) {
+    state.potions = state.potions || 0;
+    if (state.potions >= POTION_MAX) return false;
+    state.potions++;
+    queue.push({ type: "potion", source, count: state.potions });
+    commit();
+    return true;
+  }
+  function trialPotion(mod) {
+    state.potionTrials = state.potionTrials || {};
+    if (state.potionTrials[mod]) return "used";
+    if (!earnPotion(MODULES[mod].region + " trial")) return "full";
+    state.potionTrials[mod] = Date.now(); save(state);
+    return "earned";
+  }
+  function usePotion() {
+    if (!(state.potions > 0)) return false;
+    state.potions--; save(state);
+    document.dispatchEvent(new CustomEvent("progress:change", { detail: { events: [], state } }));
+    return true;
+  }
   /* Map secrets: returns true the first time a secret is found */
   function findSecret(id) {
     if (!SECRETS.includes(id) || state.secrets[id]) return false;
@@ -350,6 +374,9 @@
     allModulesDone, defeatDragon, bossAttempt, defeatHard, hardAttempt,
     CORE_BADGES, SECRETS, GEAR, SLOT_NAMES, gearUnlocked, reqText, findSecret,
     isSecretFound: id => !!state.secrets[id],
+    POTION_STREAK, POTION_MAX, earnPotion, trialPotion, usePotion,
+    potions: () => state.potions || 0,
+    trialPotionUsed: mod => !!(state.potionTrials || {})[mod],
     isChampion: () => !!state.champion,
     championPending: () => !!state.champion && !state.championSeen,
     markChampionSeen() { if (!state.championSeen) { state.championSeen = Date.now(); save(state); } },

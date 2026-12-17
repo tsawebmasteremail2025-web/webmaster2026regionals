@@ -38,6 +38,19 @@
     </div>
   </section>
 
+  <section class="container section-tight" aria-labelledby="cast-h">
+    <h2 id="cast-h">Meet the cast</h2>
+    <p class="muted">Every character stands for a real idea about AI. Defeating them means understanding them.</p>
+    <div class="cast-grid" id="cast"></div>
+  </section>
+
+  <section class="container section-tight" aria-labelledby="nums-h">
+    <div class="card" style="padding:clamp(1.4rem,4vw,2.2rem)">
+      <h2 id="nums-h">The quest by the numbers</h2>
+      <div class="num-grid" id="nums"></div>
+    </div>
+  </section>
+
   <section class="container section-tight" aria-labelledby="design-h">
     <div class="card" style="padding:clamp(1.4rem,4vw,2.4rem)">
       <h2 id="design-h">How we designed the quest</h2>
@@ -46,9 +59,9 @@
           <h3>Learning science first</h3>
           <p class="muted">Every lesson is short (6–8 minutes) to respect attention spans, ends with key takeaways for review, and is followed by <em>retrieval practice</em> through quizzes and labs. Research shows that retrieving information is one of the most effective ways to remember it.</p>
           <h3>A story worth finishing</h3>
-          <p class="muted">Students become knights on a quest through three lands, one per module, toward a final battle with Glitchmaw, the Hallucination Dragon. Research on quest-based learning suggests that story and choice support motivation better than leaderboards, so every land is open from the start and there is no leaderboard.</p>
+          <p class="muted">Students become knights on a quest through three lands, one per module, toward a final battle with Glitchmaw, the Hallucination Dragon. Self-determination theory suggests that people stay motivated when they have choice and feel themselves getting better, so every land is open from the start, progress is always visible, and there is no leaderboard comparing students.</p>
           <h3>Gamification with purpose</h3>
-          <p class="muted">XP, levels, and badges reward <em>learning behaviors</em> like finishing lessons, mastering labs, and improving quiz scores. Quiz XP is only awarded for beating your personal best, so the system can't be farmed by guessing.</p>
+          <p class="muted">XP, levels, and badges reward <em>learning behaviors</em> like finishing lessons, mastering labs, and improving quiz scores. Quiz XP is only awarded for beating your personal best, so the system can't be farmed by guessing. Each land's trial is a mini-boss battle with no hearts to lose, so a wrong answer is a chance to learn, not a punishment. Answering 5 in a row earns a healing elixir for the final battle, which rewards real understanding.</p>
         </div>
         <div>
           <h3>Accessible to everyone</h3>
@@ -63,10 +76,43 @@
   <section class="container section-tight" aria-labelledby="tech-h">
     <h2 id="tech-h">Under the hood</h2>
     <div class="grid grid-4">
-      <div class="card"><h3>HTML5</h3><p class="muted">Semantic, accessible markup across 8 pages.</p></div>
+      <div class="card"><h3>HTML5</h3><p class="muted">Semantic, accessible markup across 9 pages.</p></div>
       <div class="card"><h3>CSS3</h3><p class="muted">A custom design system with tokens, grid, and theming. No frameworks.</p></div>
       <div class="card"><h3>Vanilla JS</h3><p class="muted">Hand-written progress engine, labs, and quizzes. No libraries.</p></div>
       <div class="card"><h3>Original pixel art</h3><p class="muted">Every knight, dragon, castle, and landscape is original pixel art, drawn in code as grids of colored squares. It stays sharp at any size and repaints itself for day and night, and the knight's armor colors use classic palette swapping.</p></div>
+    </div>
+  </section>
+
+  <section class="container section-tight" aria-labelledby="time-h">
+    <h2 id="time-h">How we built it</h2>
+    <p class="muted">Our own quest, from a blank page to the final battle. The full session-by-session record is in the <a href="work-log.html">work log</a>.</p>
+    <ol class="timeline">
+      <li><span class="tl-dot" aria-hidden="true">1</span><div class="card"><p class="tl-when">November 2026</p><h3>The call to adventure</h3>
+        <p class="muted">We studied the theme (an AI learning portal for grades 9–12) and its requirements: at least three modules covering AI fundamentals, practical tools and ethical use, plus gamification and progress tracking. We sketched a site map and asked one question: what would make a student <em>want</em> to finish?</p></div></li>
+      <li><span class="tl-dot" aria-hidden="true">2</span><div class="card"><p class="tl-when">November 2026</p><h3>Research &amp; writing</h3>
+        <p class="muted">We read the sources on our <a href="references.html">References</a> page, from the original 1955 Dartmouth proposal to current guidance on citing AI, then wrote 12 short lessons, 6 hands-on activities and the quizzes. Every fact was checked against at least one reliable source.</p></div></li>
+      <li><span class="tl-dot" aria-hidden="true">3</span><div class="card"><p class="tl-when">Late November 2026</p><h3>Building the engine</h3>
+        <p class="muted">We built the design system, the XP and rank engine, badges and progress saving with plain HTML, CSS and JavaScript, with no frameworks or libraries, so every line is something we can explain.</p></div></li>
+      <li><span class="tl-dot" aria-hidden="true">4</span><div class="card"><p class="tl-when">December 2026</p><h3>Forging the quest</h3>
+        <p class="muted">The site became a knight's journey: the quest map, day and night themes, the knight customizer, and Glitchmaw's final battle. After a trademark check on our first name, we renamed it Knights of the Algorithm and redrew every sprite as original pixel art.</p></div></li>
+      <li><span class="tl-dot" aria-hidden="true">5</span><div class="card"><p class="tl-when">December 2026</p><h3>Playtesting &amp; polish</h3>
+        <p class="muted">We played every path, gathered feedback and kept improving: mini-boss trials, map secrets with story scrolls, Spellbook word checks, unlockable gear and Glitchmaw Unbound. We tested on desktop and phone screens, with the keyboard only, and in both themes.</p></div></li>
+      <li><span class="tl-dot" aria-hidden="true">6</span><div class="card"><p class="tl-when">Up next</p><h3>The regional conference</h3>
+        <p class="muted">Presenting Knights of the Algorithm at our TSA regional conference, and continuing to improve it from judges' and players' feedback.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="container section-tight" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions from students &amp; teachers</h2>
+    <div class="faq">
+      <details><summary>Is it really free?</summary><p>Yes. There are no accounts, ads, subscriptions or in-app purchases. Everything on the site is free to use.</p></details>
+      <details><summary>Who is it for?</summary><p>It's written for high school students in grades 9–12, but anyone curious about AI can play. No coding or math background is needed.</p></details>
+      <details><summary>Where is my progress saved? Do you collect my data?</summary><p>Your XP, badges and knight are saved only in your own browser's local storage. We don't collect, store or sell anything: there are no accounts, cookies or analytics. The only outside request the site makes is for its free fonts from Google Fonts. If you clear your browser data, your progress is erased, so use <strong>Copy progress code</strong> on <a href="dashboard.html">My Journey</a> to back it up or move it to another device.</p></details>
+      <details><summary>How long does the whole quest take?</summary><p id="faq-time">About an hour and a half for all the lessons, plus the activities, trials and the final battle. Each land takes roughly half an hour, so you can play one land per sitting.</p></details>
+      <details><summary>What happens if I get questions wrong?</summary><p>You learn! Every answer comes with an explanation. Trials have no hearts, so a wrong answer never ends the fight. You need 3 of 5 to pass, and you can retry anytime. Only the final battle with Glitchmaw has hearts, and healing elixirs you earn along the way can win them back.</p></details>
+      <details><summary>Can teachers use it in class?</summary><p>Yes. Each land is a self-contained module of about 30 minutes, which fits a class period. Students can show their progress on My Journey or print their Certificate of Knighthood after defeating Glitchmaw. Teachers can see the learning goals on the <a href="learn.html">Quest Map</a> page.</p></details>
+      <details><summary>Does it work on phones and with assistive technology?</summary><p>Yes. The layout adapts to phones, tablets and desktops, everything works with a keyboard, screen readers get labels and live announcements, and animations calm down when your device asks for reduced motion.</p></details>
+      <details><summary>How do you know the information is accurate?</summary><p>Every lesson is based on the sources listed on our <a href="references.html">References</a> page, and we explain how we checked our facts there. AI changes quickly, so the lessons focus on skills that last: understanding how AI works, checking its answers and using it honestly.</p></details>
     </div>
   </section>
 
@@ -80,8 +126,10 @@
     </div>
   </section>
 </main>
+<script src="js/modules-data.js"></script>
 <script src="js/art.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/app.js"></script>
+<script src="js/about.js"></script>
 </body>
 </html>

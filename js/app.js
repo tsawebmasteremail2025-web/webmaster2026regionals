@@ -282,6 +282,7 @@
     events.forEach((ev, i) => {
       setTimeout(() => {
         if (ev.type === "xp") { toast("+" + ev.amount + " XP", ev.label); Sound.play("coin"); }
+        if (ev.type === "potion") { toast("Healing elixir earned!", `5 right in a row! You now carry ${ev.count} of ${Progress.POTION_MAX}. Use them in the Glitchmaw battles.`, Art.potion()); Sound.play("badge"); }
         if (ev.type === "badge") { toast("Badge earned!", ev.badge.name + ": " + (ev.badge.secret ? "You found a secret of the realm." : ev.badge.desc), Art.badge(ev.badge)); Sound.play("badge"); }
       }, Math.min(i, 8) * 350);
       if (ev.type === "level") lvl = ev.info;

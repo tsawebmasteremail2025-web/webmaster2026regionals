@@ -310,6 +310,114 @@
     </svg>`;
   }
 
+  /* ---------- Trial guardians: one mini-boss per land (same pixel engine as Glitchmaw) ---------- */
+  // Tangleroot Treant: a young tree whose roots got knotted into a messy neural network.
+  function treant() {
+    const W = 50, H = 50, g = new Grid(W, H);
+    // roots: tangled legs with glowing nodes
+    [[22, 38, 8, 48], [24, 38, 15, 47], [27, 38, 33, 48], [29, 38, 42, 47], [25, 39, 25, 48]].forEach(([a, b, c, d]) => g.line(a, b, c, d, "t", 1));
+    g.line(10, 46, 20, 44, "t").line(30, 44, 41, 46, "t");
+    // branch arms
+    g.line(17, 24, 6, 18, "T", 1).line(6, 18, 3, 12, "T").line(6, 18, 1, 19, "T").line(9, 20, 8, 14, "T");
+    g.line(33, 24, 44, 17, "T", 1).line(44, 17, 47, 11, "T").line(44, 17, 49, 19, "T").line(41, 19, 42, 13, "T");
+    // trunk body
+    g.poly([[16, 14], [34, 14], [35, 30], [32, 40], [18, 40], [15, 30]], "T");
+    for (let x = 18; x < 33; x += 4) g.line(x, 16, x + (x % 8 ? 1 : -1), 38, "t");
+    g.rim(["T"], "b", -1, 0).rim(["T"], "t", 1, 0);
+    // canopy with corrupted (purple) patches
+    [[25, 9, 14, 8], [13, 11, 7, 5], [37, 11, 7, 5], [19, 5, 7, 5], [31, 5, 7, 5]].forEach(([x, y, rx, ry]) => g.ell(x, y, rx, ry, "L"));
+    g.rim(["L"], "G", 0, -1).rim(["L"], "G", -1, 0);
+    // corrupted patches where Glitchmaw's shadow touched the leaves
+    [[17, 9, 3, 2], [31, 6, 3, 2], [36, 13, 2, 1.5], [24, 13, 2.5, 1.5]].forEach(([x, y, rx, ry]) => g.ell(x, y, rx, ry, "P"));
+    for (let y = 0; y < 18; y++) for (let x = 0; x < W; x++) if (g.get(x, y) === "L" && (x * 5 + y * 3) % 17 === 0) g.set(x, y, "l");
+    g.rim(["L", "G", "P"], "l", 0, 1);
+    g.outline();
+    // face: angry glowing eyes and a jagged mouth
+    g.stamp(["oo....oo", "Yo....oY", "YY....YY"], 21, 20);
+    g.stamp(["KKKKKKK", "KwKKKwK", "K.....K"], 22, 29).rect(23, 31, 5, 1, "K");
+    // neural nodes on the roots and canopy
+    [[8, 47], [15, 46], [33, 47], [42, 46], [25, 47], [13, 11], [37, 11], [25, 3]].forEach(([x, y]) => g.set(x, y, "N"));
+    const P = { o: INK, T: "#7a4b2a", t: "#4f2f1a", b: "#a06a3c", L: "#4e8f3a", l: "#2f5f2a", G: "#8fd06a", P: "#8a52c8", Y: "#ffe066", K: "#1d1626", N: "#7ff4ff", w: "#fffbe8" };
+    return `<svg class="minion-svg" viewBox="0 0 200 200" ${SVG_ATTR} aria-hidden="true" style="overflow:visible">
+      <g fill="rgba(0,0,0,.22)"><rect x="30" y="194" width="140" height="5"/></g><g class="m-body">${g.svg(P, 4)}</g></svg>`;
+  }
+  // Mimic Chest: looks like treasure, but spits out answers nobody checked.
+  function mimic() {
+    const W = 52, H = 46, g = new Grid(W, H);
+    // stubby claws
+    [[10, 43], [18, 44], [33, 44], [41, 43]].forEach(([x, y]) => g.rect(x, y - 2, 3, 3, "d"));
+    // base box
+    g.rect(6, 25, 40, 18, "W");
+    for (let y = 29; y < 43; y += 5) g.rect(6, y, 40, 1, "w");
+    g.rect(10, 25, 3, 18, "Y").rect(39, 25, 3, 18, "Y").rect(6, 25, 40, 2, "Y");
+    g.rect(22, 29, 8, 7, "Y").rect(25, 31, 2, 3, "K");
+    g.rim(["W"], "w", 1, 0);
+    // open mouth (dark inside) with tongue
+    g.poly([[7, 25], [45, 25], [44, 16], [8, 13]], "K");
+    g.poly([[18, 24], [30, 24], [33, 30], [29, 33], [24, 30], [21, 27]], "R");
+    g.line(23, 25, 27, 29, "r");
+    // teeth on the base rim and under the lid
+    for (let x = 8; x < 45; x += 4) { g.set(x, 24, "T").set(x + 1, 24, "T").set(x, 23, "T"); }
+    for (let x = 9; x < 44; x += 4) { g.set(x, 14, "T").set(x + 1, 15, "T").set(x, 15, "T"); }
+    // lid, tipped open
+    g.poly([[5, 13], [9, 2], [43, 7], [47, 16]], "W");
+    g.line(7, 9, 45, 12, "w");
+    g.poly([[12, 3], [15, 3], [12, 13], [9, 13]], "Y").poly([[38, 6], [41, 6], [43, 15], [40, 15]], "Y");
+    g.rim(["W"], "w", 0, -1);
+    // glowing eyes in the dark
+    g.stamp(["YY", "YK"], 16, 18).stamp(["YY", "KY"], 34, 18);
+    g.outline();
+    // scrolls flying out: unchecked answers
+    g.stamp(["ooooooo", "oSSSSSo", "osssSSo", "oSSSSSo", "oSsssSo", "ooooooo"], 0, 0).stamp(["ooooooo", "oSSSSSo", "oSsssSo", "oSSSSSo", "ooooooo"], 45, 1);
+    const P = { o: INK, W: "#9a5b2c", w: "#6b3a1c", Y: "#e8b739", K: "#1d1626", R: "#d8455a", r: "#9a2a3c", T: "#fffbe8", d: "#4a2a14", S: "#fff3d6", s: "#b9a27a" };
+    return `<svg class="minion-svg" viewBox="0 0 208 188" ${SVG_ATTR} aria-hidden="true" style="overflow:visible">
+      <g fill="rgba(0,0,0,.22)"><rect x="24" y="184" width="160" height="5"/></g><g class="m-body">${g.svg(P, 4)}</g></svg>`;
+  }
+  // The Shapeshifter: a deepfake that wears other people's faces.
+  function shapeshifter() {
+    const W = 46, H = 54, g = new Grid(W, H);
+    // cloak with a tattered hem
+    g.poly([[23, 4], [33, 12], [37, 30], [42, 50], [4, 50], [9, 30], [13, 12]], "C");
+    for (let x = 5; x < 42; x += 4) g.rect(x, 50, 2, 2 + (x % 3), "C");
+    g.rim(["C"], "c", 1, 0).rim(["C"], "v", -1, 0);
+    for (let y = 18; y < 50; y += 3) g.set(23 + (y % 2), y, "c");
+    // reaching hands holding a stolen mask
+    g.ell(8, 32, 2.5, 2.5, "H").ell(39, 30, 2.5, 2.5, "H");
+    g.rect(37, 33, 8, 9, "M").stamp(["KK.KK", ".....", ".KKK."], 38, 35);
+    // hood opening and the face: half knight-helmet, half glitch
+    g.ell(23, 17, 7, 8, "K");
+    g.rect(17, 12, 6, 11, "M").rect(17, 16, 6, 2, "K");
+    g.rect(23, 12, 7, 11, "G").set(26, 16, "E").set(27, 16, "E").set(26, 17, "E");
+    g.outline();
+    // glitch slices: rows shifted sideways in cyan and magenta
+    [[8, 26, 6], [20, 3, 5], [28, 35, 7], [41, 6, 4], [44, 30, 6]].forEach(([y, x, w]) => { g.rect(x, y, w, 1, "Q"); g.rect(x + 2, y + 1, w - 2, 1, "Z"); });
+    [[2, 14], [42, 20], [3, 40], [44, 44], [36, 4]].forEach(([x, y]) => g.set(x, y, "Q").set(x + 1, y + 1, "Z"));
+    const P = { o: INK, C: "#5b3f9a", c: "#3a2668", v: "#7d63c4", H: "#cfc6e8", M: "#d9dde8", K: "#1d1626", G: "#2a1f45", E: "#ff4fd8", Q: "#41e0ff", Z: "#ff4fd8" };
+    return `<svg class="minion-svg" viewBox="0 0 184 216" ${SVG_ATTR} aria-hidden="true" style="overflow:visible">
+      <g fill="rgba(0,0,0,.22)"><rect x="18" y="212" width="150" height="4"/></g><g class="m-body">${g.svg(P, 4)}</g></svg>`;
+  }
+  const MINIONS = { foundations: treant, tools: mimic, ethics: shapeshifter };
+  function minion(kind) { return (MINIONS[kind] || treant)(); }
+
+  /* ---------- Healing elixir (potion) ---------- */
+  const POTION = [
+    "...ooo...",
+    "...oKo...",
+    "..ooooo..",
+    "...oCo...",
+    "..oCCCo..",
+    ".oPPPPPo.",
+    "oPpPPPPPo",
+    "oPWPPPPPo",
+    "oPWPPPPPo",
+    "oPPPPPpPo",
+    ".oPPPPPo.",
+    "..ooooo..",
+  ];
+  function potion() {
+    return `<svg class="potion-svg" viewBox="0 0 9 12" ${SVG_ATTR} aria-hidden="true">${px(POTION, { o: INK, K: "#9a5b2c", C: "#cfe8ff", P: "#e0394b", p: "#9e1f30", W: "#ffd6dc" })}</svg>`;
+  }
+
   /* ---------- Buildings & props (drawn at an origin; use transform) ---------- */
   const WIN = { c: "var(--window)", cls: "win" };
   function castle(o = {}) {
@@ -613,5 +721,5 @@
     return `<svg class="logo-mark" viewBox="0 0 64 64" ${SVG_ATTR} aria-hidden="true">${px(SHIELD16, pal, 4)}${px(GLYPH.sword, pal, 4, 18, 14)}</svg>`;
   }
 
-  window.Art = { knight, dragon, castle, crag, tree, pine, house, forge, tent, mountain, cloud, scene, badge, logo, px, Grid, CREST, ARMOR, INK, strip };
+  window.Art = { knight, dragon, minion, potion, castle, crag, tree, pine, house, forge, tent, mountain, cloud, scene, badge, logo, px, Grid, CREST, ARMOR, INK, strip };
 })();

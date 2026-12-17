@@ -62,6 +62,7 @@
             <li>⚔ ${HITS} correct strikes win. The questions are new and harder.</li>
             <li>❤ Only ${MAX_HEARTS} hearts.</li>
             <li>⏳ ${M.timer} seconds per question. Running out of time counts as a miss.</li>
+            <li><span class="potion-inline">${Art.potion()}</span> Healing elixirs: you carry <strong>${Progress.potions()}</strong>. Drink one to win back a heart or skip a question. Earn more with ${Progress.POTION_STREAK} right answers in a row.</li>
             <li>🏆 Win to earn the legendary <strong>Bane of the Unbound</strong> badge and <strong>Dragonscale</strong> armor.</li>
           </ul>
           <div style="display:flex;gap:.7rem;flex-wrap:wrap"><button class="btn btn-primary" type="button" id="start">Draw your sword ⚔</button><a class="btn btn-ghost" href="dragon.html">Back to the keep</a></div>
@@ -81,6 +82,7 @@
             <li>⚔ Each correct answer strikes the dragon. ${HITS} strikes wins the battle.</li>
             <li>❤ Each wrong answer costs a heart. Lose all ${MAX_HEARTS} and you must retreat.</li>
             <li>📜 Questions come from all three lands. You'll see an explanation after every answer.</li>
+            ${practice ? "" : `<li><span class="potion-inline">${Art.potion()}</span> Healing elixirs: you carry <strong>${Progress.potions()}</strong>. Drink one to win back a heart or skip a question. Earn more with ${Progress.POTION_STREAK} right answers in a row.</li>`}
           </ul>
           <button class="btn btn-primary" type="button" id="start">Draw your sword ⚔</button>
         </div>
@@ -101,13 +103,13 @@
       return Object.assign({}, q, { options: order.map(i => q.options[i]), answer: order.indexOf(q.answer) });
     });
     const taunts = shuffle(BD.taunts);
-    let hp = HITS, hearts = MAX_HEARTS, qi = 0, locked = false, timer = 0;
+    let hp = HITS, hearts = MAX_HEARTS, qi = 0, locked = false, timer = 0, streak = 0;
 
     root.innerHTML = `<section class="container section-tight">
       <div class="arena${ub ? " unbound" : ""}" id="arena">
         <div class="scene-wrap">${Art.scene("keep", { knight: st.knight })}</div>
         <div class="hud">
-          <div class="hud-box"><strong>${esc(st.name || "Sir Knight")}</strong><span class="muted" style="font-size:.8rem;font-weight:800">${esc(L.name)}</span><div class="hearts" id="hearts" aria-label="Hearts"></div></div>
+          <div class="hud-box"><strong>${esc(st.name || "Sir Knight")}</strong><span class="muted" style="font-size:.8rem;font-weight:800">${esc(L.name)}</span><div class="hearts" id="hearts" aria-label="Hearts"></div><span class="streak" id="streak"></span></div>
           <div class="hud-box boss-hp"><strong>${esc(BD.name)}</strong><div class="progress" role="progressbar" aria-label="Dragon health" aria-valuemin="0" aria-valuemax="${HITS}" id="hp-wrap"><span id="hp" style="width:100%"></span></div></div>
         </div>
         <div class="fighter f-hero" id="hero">${Art.knight(st.knight)}</div>
@@ -124,6 +126,31 @@
       $("hearts").setAttribute("aria-label", `${hearts} of ${MAX_HEARTS} hearts left`);
       $("hp").style.width = (hp / HITS * 100) + "%";
       $("hp-wrap").setAttribute("aria-valuenow", hp);
+      $("streak").innerHTML = practice ? `🔥 Streak ${streak}` : `🔥 Streak ${streak} / ${Progress.POTION_STREAK} · <span class="potion-inline">${Art.potion()}</span> ${Progress.potions()}`;
+    }
+    // Healing elixirs: drink one to win back a heart, or to skip a question you're stuck on.
+    function potionBar() {
+      if (practice) return "";
+      const n = Progress.potions();
+      return `<div class="potion-bar" id="potion-bar"><span class="potion-inline" aria-hidden="true">${Art.potion()}</span><strong>Elixirs: ${n}</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="drink-heart"${n && hearts < MAX_HEARTS ? "" : " disabled"}>Drink: +1 heart</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="drink-skip"${n ? "" : " disabled"}>Drink: skip this question</button>
+        ${n ? "" : `<span class="muted" style="font-size:.85rem">Get ${Progress.POTION_STREAK} right in a row to earn one.</span>`}</div>`;
+    }
+    function bindPotions() {
+      const h = $("drink-heart"), k = $("drink-skip");
+      if (h) h.addEventListener("click", () => {
+        if (locked || hearts >= MAX_HEARTS || !Progress.usePotion()) return;
+        hearts++; sfx("level"); popDamage("+❤", "hero"); hud();
+        $("announce").textContent = `You drink an elixir and win back a heart. ${hearts} hearts.`;
+        $("potion-bar").outerHTML = potionBar(); bindPotions();
+      });
+      if (k) k.addEventListener("click", () => {
+        if (locked || !Progress.usePotion()) return;
+        locked = true; clearInterval(timer); sfx("level");
+        $("announce").textContent = "You drink an elixir and skip this question.";
+        qi++; hud(); ask();
+      });
     }
     function anim(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
     function popDamage(text, side) {
@@ -142,8 +169,9 @@
           ${q.options.map((o, j) => `<button type="button" class="choice" style="text-align:left;padding:.75rem 1rem" data-j="${j}"><strong>${j + 1}.</strong> ${esc(o)}</button>`).join("")}
         </div>
         <div class="feedback" id="fb" aria-live="polite"></div>
-        <div id="next-wrap" style="margin-top:1rem"></div>`;
+        <div id="next-wrap" style="margin-top:1rem"></div>${potionBar()}`;
       root.querySelectorAll("#qcard .choice").forEach(b => b.addEventListener("click", () => answer(+b.dataset.j)));
+      bindPotions();
       $("q-title").focus({ preventScroll: true });
       if (M.timer) {
         const bar = $("q-timer-bar"), t0 = performance.now(), ms = M.timer * 1000;
@@ -163,15 +191,17 @@
       root.querySelectorAll("#qcard .choice").forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add("correct"); else if (k === j) b.classList.add("wrong"); });
       const fb = $("fb");
       if (right) {
-        hp--; anim(hero, "attack", 600); setTimeout(() => { anim(boss, "hurt", 500); popDamage("HIT!", "boss"); sfx("hit"); hud(); }, 260);
+        hp--; streak++;
+        if (!practice && streak % Progress.POTION_STREAK === 0) Progress.earnPotion(ub ? "Glitchmaw Unbound" : "Glitchmaw battle"); anim(hero, "attack", 600); setTimeout(() => { anim(boss, "hurt", 500); popDamage("HIT!", "boss"); sfx("hit"); hud(); }, 260);
         fb.className = "feedback good"; fb.innerHTML = `<strong>Direct hit!</strong> ${esc(q.explain)}`;
         $("announce").textContent = `Correct. You strike Glitchmaw. ${hp} strikes left.`;
       } else {
-        hearts--; anim(boss, "breathe", 950); sfx("fire"); setTimeout(() => { anim(hero, "hurt", 500); popDamage("−❤", "hero"); sfx("hurt"); hud(); }, 380);
+        hearts--; streak = 0; anim(boss, "breathe", 950); sfx("fire"); setTimeout(() => { anim(hero, "hurt", 500); popDamage("−❤", "hero"); sfx("hurt"); hud(); }, 380);
         fb.className = "feedback bad"; fb.innerHTML = `<strong>${j < 0 ? "Too slow! " : ""}${esc(BD.name)}'s fire hits you!</strong> ${esc(q.explain)}`;
         $("announce").textContent = `Wrong. You lose a heart. ${hearts} hearts left.`;
       }
       qi++;
+      const pb = $("potion-bar"); if (pb) pb.querySelectorAll("button").forEach(b => b.disabled = true);
       const over = hp <= 0 ? "win" : hearts <= 0 ? "lose" : null;
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "btn btn-primary";

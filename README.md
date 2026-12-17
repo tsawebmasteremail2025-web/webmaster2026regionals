@@ -13,7 +13,7 @@ It is told as a quest. The student plays a knight who travels through three land
 | Educational module: fundamental AI concepts | `module.html?m=foundations`: 4 lessons + 3 labs (learning-type sorter, neuron tuner, "be the language model") + quiz |
 | Educational module: practical AI tools/techniques | `module.html?m=tools`: 4 lessons + Prompt Builder Lab + Spot the Hallucination + quiz |
 | Educational module: ethical AI usage | `module.html?m=ethics`: 4 lessons + Integrity Dilemmas + quiz |
-| Gamification | XP, 8 knight ranks, 20 pixel-art heraldic badges (6 hidden map secrets with story scrolls), rank-up ceremony, campfire streaks, Armory gear unlocked by rank and land, Spellbook word checks, Champion celebration, boss battle plus the harder Glitchmaw Unbound (15 hits, 2 hearts, 20 s timer), Certificate of Knighthood |
+| Gamification | XP, 8 knight ranks, 20 pixel-art heraldic badges (6 hidden map secrets with story scrolls), rank-up ceremony, campfire streaks, Armory gear unlocked by rank and land, Spellbook word checks, mini-boss trials (Tangleroot Treant, Mimic Chest, Shapeshifter; no hearts), healing elixirs for 5-in-a-row streaks, Champion celebration, boss battle plus the harder Glitchmaw Unbound (15 hits, 2 hearts, 20 s timer), Certificate of Knighthood |
 | Progress tracking | `learn.html`: illustrated Quest Map with the knight's position on the road · `dashboard.html` (My Journey): rank, XP, per-land progress, Hall of Badges, quest log, export/import |
 | Final challenge | `dragon.html`: unlocks when all three lands are cleared. 10 hits beat the dragon, 3 hearts to lose. Winning gives +200 XP, the Dragonslayer badge and the certificate. Includes a no-reward practice battle. |
 

@@ -14,7 +14,9 @@ window.MODULE_DATA = {
     region: "Neuralwood Forest",
     land: "Land I",
     story: "Deep in Neuralwood, the trees are wired like a giant brain. Learn how the forest thinks, and you'll understand how every AI works.",
-    trial: { name: "The Trial of the Elder Oak", intro: "The Elder Oak blocks the forest path. \"Answer my riddles about how machines think, young one, and the way to Promptforge Village will open.\"" },
+    trial: { name: "Trial of the Tangleroot Treant", intro: "A young tree beside the Elder Oak drank from Glitchmaw's shadow, and its roots knotted into a wild, messy network. \"Untangle it with what you know about how machines learn,\" whispers the Oak, \"and the path to Promptforge Village will open.\"",
+      boss: { name: "Tangleroot Treant", miss: "The Treant's roots swat your strike away!", win: "The roots untangle, and the young tree stands calm again. The forest path is open!", lose: "The Treant's roots are still tangled. Study the lessons and try again.",
+        taunts: ["My roots learned from muddy data. Can you tell?", "Weights? Biases? I'm all tangled up!", "I memorized every leaf, but I can't recognize a new one!", "More layers, deeper roots... smarter? Not quite.", "I just predict the next leaf. Is that thinking?"] } },
     tagline: "What AI actually is, how machines learn, and what's going on inside a chatbot.",
     outcomes: [
       "Explain the difference between AI, machine learning, and deep learning",
@@ -151,7 +153,9 @@ window.MODULE_DATA = {
     region: "Promptforge Village",
     land: "Land II",
     story: "In Promptforge, smiths hammer words into powerful prompts. Learn to choose the right AI tool, craft prompts that work, and test every blade you forge.",
-    trial: { name: "The Trial of the Master Smith", intro: "The Master Smith wipes soot from her brow. \"A true knight knows their tools. Prove it, and I'll show you the road to Integrity Peaks.\"" },
+    trial: { name: "Trial of the Mimic Chest", intro: "In the village square sits a shiny chest that hands out free answers. Nobody checks them, and many are wrong, because it's a Mimic! \"Show me you can use AI tools wisely,\" says the Master Smith, \"and that Mimic will snap shut for good.\"",
+      boss: { name: "Mimic Chest", miss: "The Mimic snaps its lid and dodges!", win: "The Mimic's lid clicks shut, and the fake answers blow away like ashes. The road to Integrity Peaks is open!", lose: "The Mimic is still handing out unchecked answers. Review the lessons and try again.",
+        taunts: ["Free answers! No need to check them!", "A vague prompt? Delicious!", "Just copy what I say. Trust me.", "Who needs sources when you have ME?", "Every answer inside is 100% maybe-true!"] } },
     tagline: "The AI toolbox, prompting that gets results, studying smarter, and checking every answer.",
     outcomes: [
       "Choose the right kind of AI tool for a task",
@@ -303,7 +307,9 @@ window.MODULE_DATA = {
     region: "Integrity Peaks",
     land: "Land III",
     story: "Only knights with honor can climb Integrity Peaks. Here you'll face the toughest questions: honesty, fairness, privacy, and the power of fakes.",
-    trial: { name: "The Trial of the Summit Sage", intro: "At the snowy summit, the Sage speaks softly. \"Power without honor makes dragons, not knights. Show me your judgment, and the gates of Glitchmaw's Keep will unseal.\"" },
+    trial: { name: "Trial of the Shapeshifter", intro: "Near the Summit Stone, a cloaked figure wears stolen faces and copies voices. It's a Shapeshifter, a living deepfake born from Glitchmaw's tricks. \"Answer with honesty and good judgment,\" says the Summit Sage, \"and its disguises will fall away.\"",
+      boss: { name: "The Shapeshifter", miss: "The Shapeshifter flickers into a new face and slips away!", win: "The stolen masks crack and fall. The Shapeshifter fades into mist, and the gates of Glitchmaw's Keep unseal!", lose: "The Shapeshifter is still wearing its disguises. Review the lessons and try again.",
+        taunts: ["Whose face am I wearing now?", "That voice on the phone? It was me.", "Just turn in my essay. No one will know.", "Share your password with me, friend.", "Seeing is believing... right?"] } },
     tagline: "Academic integrity, bias, privacy, and being a responsible citizen in an AI world.",
     outcomes: [
       "Apply the AI-use spectrum and disclose AI use properly",
