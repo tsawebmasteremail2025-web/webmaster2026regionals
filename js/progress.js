@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Pathwise AI — Progress & Gamification Engine
+   Knights of the Algorithm — Progress & Gamification Engine
    Stores learner progress in the browser (localStorage). No accounts,
    no servers, no personal data leaves the device.
    ========================================================================== */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "pathwise.progress.v1";
+  const STORAGE_KEY = "kota.progress.v1";
 
   /* ---- Module metadata (lesson counts drive progress math) ---- */
   const MODULES = {

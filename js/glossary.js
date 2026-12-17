@@ -1,4 +1,4 @@
-/* Pathwise AI — Interactive glossary */
+/* Knights of the Algorithm — Interactive glossary */
 (function () {
   "use strict";
   const TERMS = [

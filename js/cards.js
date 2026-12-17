@@ -1,4 +1,4 @@
-/* Pathwise AI — region cards (home + quest map pages) */
+/* Knights of the Algorithm — region cards (home + quest map pages) */
 (function () {
   "use strict";
   function render(el, opts = {}) {

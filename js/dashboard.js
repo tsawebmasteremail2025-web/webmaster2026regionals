@@ -1,4 +1,4 @@
-/* Pathwise AI — My Journey (dashboard) */
+/* Knights of the Algorithm — My Journey (dashboard) */
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -131,7 +131,7 @@
   });
   $("reset").addEventListener("click", () => {
     if (confirm("Reset ALL progress? This permanently deletes your XP, badges, knight, and trial scores from this browser.")) {
-      Progress.reset(); try { localStorage.removeItem("pathwise.mapPos"); } catch (e) {} buildForge(); render();
+      Progress.reset(); try { localStorage.removeItem("kota.mapPos"); } catch (e) {} buildForge(); render();
     }
   });
 

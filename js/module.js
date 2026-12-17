@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pathwise AI — Module player (lessons, activities, quiz)
+   Knights of the Algorithm — Module player (lessons, activities, quiz)
    URL: module.html?m=foundations#lesson-1  |  #quiz
    ========================================================================== */
 (function () {
@@ -15,7 +15,7 @@
     return;
   }
 
-  document.title = mod.region + ": " + mod.title + " | Pathwise AI";
+  document.title = mod.region + ": " + mod.title + " | Knights of the Algorithm";
   document.body.style.setProperty("--accent", `var(--mod-${modKey})`);
   const keys = Object.keys(window.MODULE_DATA);
   const nextMod = keys[keys.indexOf(modKey) + 1];

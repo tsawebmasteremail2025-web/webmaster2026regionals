@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Pathwise AI — Module content
-   All lesson text is original writing by the Pathwise AI team.
+   Knights of the Algorithm — Module content
+   All lesson text is original writing by the Knights of the Algorithm team.
    Facts are drawn from the sources listed on references.html.
    ========================================================================== */
 window.MODULE_DATA = {

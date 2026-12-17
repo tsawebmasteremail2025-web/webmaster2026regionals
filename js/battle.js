@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pathwise AI — Final battle: Glitchmaw, the Hallucination Dragon
+   Knights of the Algorithm — Final battle: Glitchmaw, the Hallucination Dragon
    A mixed review quiz as a boss fight. Each correct answer strikes the
    dragon (10 hits to win). Each wrong answer costs one of 3 hearts.
    ========================================================================== */

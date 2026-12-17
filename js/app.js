@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pathwise AI — Site shell: header, footer, day/night, sound, celebrations
+   Knights of the Algorithm — Site shell: header, footer, day/night, sound, celebrations
    ========================================================================== */
 (function () {
   "use strict";
@@ -42,12 +42,12 @@
       btn.setAttribute("aria-label", label); btn.title = label;
     }
   }
-  const initialTheme = get("pathwise.theme") || clockTheme();
+  const initialTheme = get("kota.theme") || clockTheme();
   document.documentElement.setAttribute("data-theme", initialTheme);
 
   /* ---------- Sound (synthesized with Web Audio; no audio files) ---------- */
   const Sound = (function () {
-    let ctx = null, on = get("pathwise.sound") === "on";
+    let ctx = null, on = get("kota.sound") === "on";
     function ac() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } return ctx; }
     function tone(freq, start, dur, type = "square", vol = .08) {
       const c = ac(); if (!c) return;
@@ -77,7 +77,7 @@
     };
     return {
       get on() { return on; },
-      toggle() { on = !on; set("pathwise.sound", on ? "on" : "off"); if (on) { ac(); fx.coin(); } return on; },
+      toggle() { on = !on; set("kota.sound", on ? "on" : "off"); if (on) { ac(); fx.coin(); } return on; },
       play(name) { if (!on || !fx[name]) return; try { fx[name](); } catch (e) {} },
     };
   })();
@@ -92,7 +92,7 @@
     }).join("");
     header.innerHTML = `
       <div class="container">
-        <a class="logo" href="index.html" aria-label="Pathwise AI home">${Art.logo()}<span>Pathwise <span class="grad-text">AI</span></span></a>
+        <a class="logo" href="index.html" aria-label="Knights of the Algorithm home">${Art.logo()}<span class="logo-text"><small>Knights of the</small><span class="grad-text">Algorithm</span></span></a>
         <nav class="nav" id="site-nav" aria-label="Main">${links}</nav>
         <div class="header-tools">
           <a class="xp-chip" href="dashboard.html" id="xp-chip">
@@ -111,7 +111,7 @@
 
     $("#theme-toggle").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      set("pathwise.theme", next); applyTheme(next); Sound.play("click");
+      set("kota.theme", next); applyTheme(next); Sound.play("click");
     });
     const sb = $("#sound-toggle");
     const paintSound = () => { sb.innerHTML = Sound.on ? ICON.soundOn : ICON.soundOff; const l = Sound.on ? "Sound effects on. Turn off" : "Sound effects off. Turn on"; sb.setAttribute("aria-label", l); sb.title = l; sb.setAttribute("aria-pressed", String(Sound.on)); };
@@ -135,7 +135,7 @@
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a class="logo" href="index.html">${Art.logo()}<span>Pathwise AI</span></a>
+            <a class="logo" href="index.html">${Art.logo()}<span class="logo-text"><small>Knights of the</small>Algorithm</span></a>
             <p style="margin-top:1rem;max-width:40ch;color:#e3ecd9">A free, interactive quest that helps high school students understand AI, use it well, and use it with honor.</p>
           </div>
           <div><h4>The Realm</h4><ul>
@@ -154,7 +154,7 @@
             <li><a href="work-log.html">Work Log</a></li></ul></div>
         </div>
         <div class="footer-bottom">
-          <span>&copy; ${new Date().getFullYear()} Pathwise AI · Created for the TSA High School Webmaster event.</span>
+          <span>&copy; ${new Date().getFullYear()} Knights of the Algorithm · Created for the TSA High School Webmaster event.</span>
           <span>Progress is saved only in your browser. No account, no tracking.</span>
         </div>
       </div>`;

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pathwise AI — Interactive learning activities
+   Knights of the Algorithm — Interactive learning activities
    Each activity: { title, render(el, done) } where done() awards XP once.
    ========================================================================== */
 (function () {

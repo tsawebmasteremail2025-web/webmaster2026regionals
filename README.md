@@ -1,10 +1,10 @@
-# Pathwise AI: AI Learning Portal
+# Knights of the Algorithm: AI Learning Portal
 
 **TSA High School Webmaster 2027 · Theme: Artificial Intelligence (AI) learning portal**
 
-Pathwise AI is an interactive, gamified portal that teaches high school students (grades 9–12) how AI works, how to use AI tools effectively, and how to use AI ethically in school.
+Knights of the Algorithm is an interactive, gamified portal that teaches high school students (grades 9–12) how AI works, how to use AI tools effectively, and how to use AI ethically in school.
 
-It is told as a quest. The student plays a knight who travels through three lands (Neuralwood Forest, Promptforge Village and Integrity Peaks), passes each land's trial, and then storms Glitchmaw's Keep to defeat **Glitchmaw, the Hallucination Dragon** in a final quiz battle. The site has a day theme and a night theme, and all art is original hand-coded SVG.
+It is told as a quest. The student plays a knight who travels through three lands (Neuralwood Forest, Promptforge Village and Integrity Peaks), passes each land's trial, and then storms Glitchmaw's Keep to defeat **Glitchmaw, the Hallucination Dragon** in a final quiz battle. The site has a day theme and a night theme, and all art is original pixel art drawn in code.
 
 ## Required elements → where they are
 
@@ -13,7 +13,7 @@ It is told as a quest. The student plays a knight who travels through three land
 | Educational module: fundamental AI concepts | `module.html?m=foundations`: 4 lessons + 3 labs (learning-type sorter, neuron tuner, "be the language model") + quiz |
 | Educational module: practical AI tools/techniques | `module.html?m=tools`: 4 lessons + Prompt Builder Lab + Spot the Hallucination + quiz |
 | Educational module: ethical AI usage | `module.html?m=ethics`: 4 lessons + Integrity Dilemmas + quiz |
-| Gamification | XP, 8 knight ranks, 13 heraldic SVG badges, rank-up ceremony, campfire streaks, customizable knight (Armory), boss battle, Certificate of Knighthood |
+| Gamification | XP, 8 knight ranks, 13 pixel-art heraldic badges, rank-up ceremony, campfire streaks, customizable knight (Armory), boss battle, Certificate of Knighthood |
 | Progress tracking | `learn.html`: illustrated Quest Map with the knight's position on the road · `dashboard.html` (My Journey): rank, XP, per-land progress, Hall of Badges, quest log, export/import |
 | Final challenge | `dragon.html`: unlocks when all three lands are cleared. 10 hits beat the dragon, 3 hearts to lose. Winning gives +200 XP, the Dragonslayer badge and the certificate. Includes a no-reward practice battle. |
 
@@ -25,7 +25,7 @@ Hand-written HTML5, CSS3 and vanilla JavaScript. No frameworks, libraries or tem
 
 ```
 css/styles.css        "Quest" design system (day/night tokens, plaques, scenes, battle, animations)
-js/art.js             original SVG art: knight, dragon, castle, scenery, badges, scenes
+js/art.js             original pixel art: knight, dragon, castle, scenery, badges, scenes
 js/map.js             interactive Quest Map
 js/battle.js          Glitchmaw boss battle
 js/progress.js        XP / rank / badge / streak / knight / boss engine

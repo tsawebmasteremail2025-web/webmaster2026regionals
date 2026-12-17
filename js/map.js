@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pathwise AI — Interactive Quest Map
+   Knights of the Algorithm — Interactive Quest Map
    17 waypoints: Base Camp → 3 lands × (4 lessons + 1 trial) → Glitchmaw's Keep.
    The knight walks the path to the learner's next step, animated from where
    they stood on their last visit.
@@ -57,8 +57,7 @@
     // Data Lake + river
     s += `<path d="M168 206C228 262 196 330 296 360S412 470 452 640" fill="none" stroke="var(--ink-line)" stroke-width="20" stroke-linecap="round"/>
           <path d="M168 206C228 262 196 330 296 360S412 470 452 640" fill="none" stroke="var(--map-water)" stroke-width="15" stroke-linecap="round"/>
-          <ellipse cx="112" cy="158" rx="92" ry="58" fill="var(--map-water)" ${INK}/>
-          <path d="M70 150q10-6 20 0t20 0M120 176q10-6 20 0t20 0M88 130q8-5 16 0" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-linecap="round"/>
+          ${new Art.Grid(48, 30).ell(24, 15, 23, 14, "w").stamp(["..ss..ss", "ss..ss.."], 12, 10).stamp(["..ss..ss", "ss..ss.."], 26, 17).outline().svg({ w: "var(--map-water)", s: "rgba(255,255,255,.55)", o: Art.INK }, 4, 16, 98)}
           <text class="map-sub" x="112" y="232" text-anchor="middle">DATA LAKE</text>`;
     // mountains (behind the Peaks waypoints)
     s += Art.mountain(770, 250, 170, 140, "var(--far)") + Art.mountain(905, 290, 190, 170, "var(--far)") +
@@ -149,7 +148,7 @@
 
     const place = L => { const p = path.getPointAtLength(L); kn.setAttribute("transform", `translate(${(p.x + 24).toFixed(1)} ${(p.y + 6).toFixed(1)})`); done.setAttribute("stroke-dasharray", `${L} ${total}`); };
     let prev = 0;
-    try { prev = Math.min(+localStorage.getItem("pathwise.mapPos") || 0, wps.length - 1); } catch (e) {}
+    try { prev = Math.min(+localStorage.getItem("kota.mapPos") || 0, wps.length - 1); } catch (e) {}
     const from = lens[Math.min(prev, cur)], to = lens[cur];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || from === to) place(to);
@@ -161,7 +160,7 @@
         requestAnimationFrame(run);
       }, 500);
     }
-    try { localStorage.setItem("pathwise.mapPos", String(cur)); } catch (e) {}
+    try { localStorage.setItem("kota.mapPos", String(cur)); } catch (e) {}
 
     // keep the knight in view on narrow screens
     const sc = host.querySelector("#map-scroll");
