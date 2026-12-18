@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knights of the Algorithm | The Quest to Master AI</title>
+  <meta name="description" content="Knights of the Algorithm is a free, interactive AI learning quest for high school students. Journey through three lands to learn how AI works, use AI tools well, and use AI ethically, then defeat the Hallucination Dragon.">
+  <meta name="theme-color" content="#0e1330">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>(function(){var t;try{t=localStorage.getItem("kota.theme");}catch(e){}if(!t){var h=new Date().getHours();t=h>=7&&h<19?"light":"dark";}document.documentElement.setAttribute("data-theme",t);})();</script>
+</head>
+<body data-page="home">
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-art" data-scene="hero" data-h="900"></div>
+    <div class="container hero-content">
+      <div class="hero-panel">
+        <p class="eyebrow">A free AI learning quest · Grades 9–12</p>
+        <h1 id="hero-h">Become a <span class="grad-text">Knight of the Algorithm</span></h1>
+        <p class="lead">A free quest for learning <strong>artificial intelligence (AI)</strong>, the technology behind chatbots, image generators and the apps you use every day. Journey through three lands to learn how AI works, use it like a pro, and use it with honor, then defeat <strong>Glitchmaw, the Hallucination Dragon</strong>. Earn XP, rise through the ranks, and collect badges along the way.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="module.html?m=foundations" id="hero-cta">
+            <span id="hero-cta-text">Begin your quest</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="learn.html">View the Quest Map</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>3</strong><span>lands to explore</span></div>
+          <div><strong>12</strong><span>lessons</span></div>
+          <div><strong>6</strong><span>training activities</span></div>
+          <div><strong>4</strong><span>bosses to defeat</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RETURNING KNIGHT -->
+  <section class="container" id="snapshot" hidden style="margin-top:32px">
+    <div class="card" style="display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center">
+      <div style="width:70px;flex:none" id="snap-knight"></div>
+      <div style="flex:1;min-width:200px">
+        <p class="eyebrow" style="margin-bottom:.2rem">Welcome back</p>
+        <h2 style="font-size:1.45rem;margin:0" id="snap-title">Wanderer</h2>
+        <p class="muted" style="margin:0;font-weight:700" id="snap-next"></p>
+      </div>
+      <div style="flex:1;min-width:220px;max-width:380px">
+        <div class="progress-label"><span>Journey progress</span><span id="snap-pct">0%</span></div>
+        <div class="progress grad"><span id="snap-bar"></span></div>
+      </div>
+      <a class="btn btn-primary" href="learn.html">Open the map</a>
+    </div>
+  </section>
+
+  <!-- THE REALM -->
+  <section class="section" aria-labelledby="mods-h">
+    <div class="container">
+      <div class="center reveal" style="margin-bottom:2.5rem">
+        <p class="eyebrow">Your quest</p>
+        <h2 id="mods-h">Three lands. One dragon. A complete picture of AI.</h2>
+        <p class="lead">Each land is a learning module with short lessons, hands-on training, and a mini-boss trial (quiz). Clear all three to unseal the dragon's keep.</p>
+      </div>
+      <div class="grid grid-2" id="module-cards"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background:var(--bg-elev-2);border-block:3px solid var(--surface-line)" aria-labelledby="how-h">
+    <div class="container">
+      <div class="center reveal" style="margin-bottom:2.5rem">
+        <p class="eyebrow">How the quest works</p>
+        <h2 id="how-h">Learning that feels like leveling up</h2>
+      </div>
+      <div class="grid grid-4 steps">
+        <div class="step reveal"><h3>Read the scroll</h3><p class="muted">Bite-sized lessons (6–8 minutes) written for high schoolers, with diagrams and real examples.</p></div>
+        <div class="step reveal"><h3>Train</h3><p class="muted">Tame a neuron, be a language model, forge prompts, and catch AI hallucinations in hands-on activities.</p></div>
+        <div class="step reveal"><h3>Face the mini-boss</h3><p class="muted">Each land ends with a mini-boss battle: a quiz where every right answer strikes, and every answer is explained.</p></div>
+        <div class="step reveal"><h3>Rise in rank</h3><p class="muted">Earn XP, climb from Wanderer to Legend of the Realm, and collect 13 badges.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEET THE DRAGON -->
+  <section class="section" aria-labelledby="dragon-h">
+    <div class="container dragon-feature">
+      <div class="dragon-art reveal" id="dragon-art"></div>
+      <div class="reveal">
+        <p class="eyebrow" style="color:var(--mod-keep)">The final boss</p>
+        <h2 id="dragon-h">Meet Glitchmaw, the Hallucination Dragon</h2>
+        <p class="lead">Glitchmaw breathes fake facts, invents citations, and tempts students to copy instead of learn. It's a cartoon dragon, but the threats are real. Hallucinations, bias, and dishonest shortcuts are exactly what responsible AI users learn to defeat.</p>
+        <p class="muted">The final battle mixes questions from all three lands. Every correct answer is a sword strike. Every wrong answer is a blast of dragonfire. Win, and you earn the <strong>Dragonslayer</strong> badge and your knighthood certificate.</p>
+        <a class="btn btn-ghost" href="dragon.html">Visit Glitchmaw's Keep</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" style="padding-top:0" aria-labelledby="feat-h">
+    <div class="container">
+      <div class="center reveal" style="margin-bottom:2rem">
+        <p class="eyebrow">Built for students</p>
+        <h2 id="feat-h">AI skills your future self will thank you for</h2>
+      </div>
+      <div class="grid grid-4">
+        <div class="card card-hover reveal" style="--accent:var(--mod-foundations)">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+          <h3>Demystified</h3><p class="muted">No jargon walls. Every concept gets a plain-English explanation and a visual.</p></div>
+        <div class="card card-hover reveal" style="--accent:var(--mod-tools)">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+          <h3>Practical</h3><p class="muted">Prompt templates and study techniques you can use in class tomorrow.</p></div>
+        <div class="card card-hover reveal" style="--accent:var(--mod-ethics)">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>Honorable</h3><p class="muted">Academic integrity, bias, privacy, and deepfakes, through real scenarios.</p></div>
+        <div class="card card-hover reveal" style="--accent:var(--ok)">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h3>Private</h3><p class="muted">No sign-up. Your progress stays in your browser and is never sent anywhere.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container section-tight">
+    <div class="cta-band reveal">
+      <p class="eyebrow" style="justify-content:center">Ready, knight?</p>
+      <h2>Your first badge is 6 minutes away.</h2>
+      <p class="lead">Enter Neuralwood Forest, finish "What Is AI, Really?", and earn <strong>The Journey Begins</strong> badge.</p>
+      <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="module.html?m=foundations#lesson-1">Start Lesson 1</a>
+        <a class="btn btn-ghost" href="dashboard.html#forge">Design your knight</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/art.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/modules-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/map.js"></script>
+<script>
+  (function () {
+    var o = Progress.overall(), L = Progress.levelInfo(), st = Progress.get();
+    document.getElementById("dragon-art").innerHTML = Art.dragon();
+    if (L.xp > 0) {
+      var next = QuestMap.waypoints().find(function (w, i) { return i > 0 && !w.done; });
+      document.getElementById("snapshot").hidden = false;
+      document.getElementById("snap-knight").innerHTML = Art.knight(st.knight);
+      document.getElementById("snap-title").textContent = (st.name ? st.name + " · " : "") + "Rank " + L.level + ": " + L.name;
+      document.getElementById("snap-next").textContent = next ? "Next step: " + next.title : "Every land is cleared. Legendary!";
+      document.getElementById("snap-pct").textContent = o.pct + "%";
+      requestAnimationFrame(function () { document.getElementById("snap-bar").style.width = o.pct + "%"; });
+      document.getElementById("hero-cta-text").textContent = "Continue your quest";
+      document.getElementById("hero-cta").href = next ? next.href : "dashboard.html";
+    }
+    ModuleCards.render(document.getElementById("module-cards"), { keep: true });
+  })();
+</script>
+</body>
+</html>

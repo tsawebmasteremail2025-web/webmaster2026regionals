@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spellbook: AI Glossary | Knights of the Algorithm</title>
+  <meta name="description" content="A searchable glossary of AI terms for high school students, from neural networks and tokens to hallucinations and deepfakes.">
+  <meta name="theme-color" content="#0e1330">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>(function(){var t;try{t=localStorage.getItem("kota.theme");}catch(e){}if(!t){var h=new Date().getHours();t=h>=7&&h<19?"light":"dark";}document.documentElement.setAttribute("data-theme",t);})();</script>
+</head>
+<body data-page="glossary">
+<main id="main">
+  <header class="page-head">
+    <div class="scene-wrap" data-scene="plain"></div>
+    <div class="container">
+      <div class="head-panel">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Spellbook</span></nav>
+      <p class="eyebrow">The Spellbook · AI glossary</p>
+      <h1>Words of power</h1>
+      <p class="lead">Every key AI term from the three lands, in plain English. Read a word, then press <strong>Prove it</strong> and pick its meaning to master the spell. Master 10 to earn the <strong>Keeper of Spells</strong> badge.</p>
+      </div>
+    </div>
+  </header>
+  <section class="container section-tight" style="padding-top:10px">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label for="g-search" class="visually-hidden">Search terms</label>
+      <input id="g-search" type="search" placeholder="Search terms, e.g. token, bias, deepfake…" autocomplete="off">
+    </div>
+    <div class="filter-row" role="group" aria-label="Filter by module">
+      <button type="button" class="choice" data-cat="all" aria-pressed="true">All</button>
+      <button type="button" class="choice" data-cat="foundations" aria-pressed="false">Neuralwood (Foundations)</button>
+      <button type="button" class="choice" data-cat="tools" aria-pressed="false">Promptforge (Tools)</button>
+      <button type="button" class="choice" data-cat="ethics" aria-pressed="false">Integrity Peaks (Ethics)</button>
+    </div>
+    <p class="muted" id="g-count" aria-live="polite"></p>
+    <div class="grid grid-3" id="terms"></div>
+  </section>
+</main>
+<script src="js/art.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/app.js"></script>
+<script src="js/glossary.js"></script>
+</body>
+</html>
